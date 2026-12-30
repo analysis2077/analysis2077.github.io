@@ -1,0 +1,237 @@
+---
+import Base from '../layouts/Base.astro';
+
+const outfits = [
+  {
+    key: 'uniform', num: '01', name: '初始制服', full: '/assets/full-uniform.png',
+    expr: '/assets/expr-uniform-smile.png', exprLabel: '微笑 spr_12',
+    title: '01 · 初始制服（阿拜多斯）', note: '透明底 PNG · 常规出击姿态', matted: false,
+    sub: '阿拜多斯绀色西装与天青领带，配步枪「真诚」。',
+  },
+  {
+    key: 'shibaseki', num: '02', name: '打工制服', full: '/assets/full-shibaseki.png',
+    expr: '/assets/expr-shibaseki-smile.png', exprLabel: '柴关 spr_12',
+    title: '02 · 打工制服（柴关拉面）', note: '透明底 PNG · 围裙与点单夹', matted: false,
+    sub: '柴关拉面头巾、绀色围裙与托盘，打工战士本色。',
+  },
+  {
+    key: 'swimsuit', num: '03', name: '盛夏泳装', full: '/assets/full-swimsuit.png',
+    expr: '/assets/expr-swimsuit-smile.png', exprLabel: '泳装 spr_03',
+    title: '03 · 盛夏泳装（海滨假日）', note: '透明底 PNG · CH0189 微笑差分', matted: false,
+    sub: '绀蓝荷叶边分体泳装与薄荷蓝发带，明朗夏意。',
+  },
+  {
+    key: 'newyear', num: '04', name: '新春巫女', full: '/assets/full-newyear.png',
+    expr: '/assets/expr-newyear-smile.jpg', exprLabel: '相框装裱 JPG',
+    title: '04 · 新春巫女服（初诣兼职）', note: '全立绘 PNG + 白底微笑差分卡纸装裱', matted: true,
+    sub: '樱纹白衣配绯袴；白底差分 JPG 以卡纸相框装裱。',
+  },
+  {
+    key: 'idol', num: '05', name: '舞台偶像', full: '/assets/full-idol.png',
+    expr: '/assets/expr-idol-smile.png', exprLabel: '偶像 spr_12',
+    title: '05 · 舞台偶像（特别衣装）', note: '透明底 PNG · NP0217 微笑差分', matted: false,
+    sub: '黑银礼帽、耳麦与不对称曳尾裙摆，自信舞台姿态。',
+  },
+];
+
+const quotes = [
+  {
+    jp: '「ようこそ先生。待ってたわよ。…って違う違う！そんなに待ってないから！」',
+    cn: '「欢迎回来，老师。我一直在等你呢。……不对不对！才没有等那么久啦！」',
+    src: 'Serika_LogIn_1', kind: '常规登录语音',
+  },
+  {
+    jp: '「（もっと頑張るしかない。この町が無くなりそうなのを放っておくわけにはいかないから…）」',
+    cn: '「（只能更加努力了。这座街区眼看就要消失，我无论如何都不能放着不管……）」',
+    src: 'MemorialLobby_1_1', kind: '纪念大厅 · 公园秋千',
+  },
+  {
+    jp: '「あまり無理するのも良くないよ？必要なら私が手伝ってもいいよ。」',
+    cn: '「太勉强自己也不好哦？有需要的话，我也可以来帮忙的。」',
+    src: 'Serika_Lobby_4', kind: '大厅值守对话',
+  },
+  {
+    jp: '「Criteria for a Fine Item · 好感剧情 第 7 话」',
+    cn: '在伏击中破损的旧包是用第一份兼职薪水买下的；比起换新的，她执意请人修补妥当——修好后背带更贴合肩膀，也守住了那份最初的心意。',
+    src: 'Relationship_Story / 7', kind: '好感剧情摘记',
+  },
+];
+
+const pixiv = [
+  { id: '147986337', img: '/assets/scene-twilight-147986337.jpg', title: '晴空阿拜多斯 · 放学回眸' },
+  { id: '117592618', img: '/assets/scene-bluesky-117592618.jpg', title: '蔚蓝天幕 · 盛夏云影与领带' },
+  { id: '94743945', img: '/assets/scene-classroom-94743945.jpg', title: '晴窗教室与阿拜多斯讲义' },
+  { id: '105993307', img: '/assets/scene-rifle-105993307.jpg', title: '对策委员会 · 固有武器「真诚」' },
+];
+---
+
+<Base title="黑见芹香 · 角色档案 · 打工战士之家" active="character">
+  <div class="p4-inner">
+    <!-- A. 博物馆展台 + 档案卡 -->
+    <div class="p4-dossier">
+      <div class="char-stage">
+        <img class="char-stage-bg" src="/assets/scene-twilight-147986337.jpg" alt="" aria-hidden="true" />
+        <div class="char-stage-scrim"></div>
+
+        <div class="expr-inset glass-strong">
+          <div class="expr-inset-frame" id="char-expr-frame">
+            <img id="char-expr-img" src={outfits[0].expr} alt="当前服装微笑差分" />
+          </div>
+          <div class="expr-inset-label mono" id="char-expr-label">{outfits[0].exprLabel}</div>
+        </div>
+
+        <img id="char-main-art" class="char-stage-full" src={outfits[0].full} alt="黑见芹香主展台立绘" />
+
+        <div class="char-stage-caption glass">
+          <strong id="char-stage-name">{outfits[0].title}</strong>
+          <span class="mono" id="char-stage-note" style="color: var(--ink-muted);">{outfits[0].note}</span>
+        </div>
+      </div>
+
+      <div class="dossier-card glass-strong">
+        <div>
+          <div class="dossier-name-jp mono">黒見セリカ · KUROMI SERIKA · ABYDOS HIGH SCHOOL</div>
+          <h1>黑见芹香</h1>
+          <div class="dossier-epithet">Abydos Countermeasures Committee · Treasurer &amp; Part-Time Warrior</div>
+        </div>
+
+        <div class="profile-table">
+          <div class="profile-cell"><span>所属学园</span><strong>阿拜多斯高等学校</strong></div>
+          <div class="profile-cell"><span>社团职务</span><strong>对策委员会 · 会计</strong></div>
+          <div class="profile-cell"><span>年级 / 年龄</span><strong>1 年级 · 15 岁</strong></div>
+          <div class="profile-cell"><span>生日 / 身高</span><strong>6 月 25 日 · 153 cm</strong></div>
+          <div class="profile-cell"><span>兴趣爱好</span><strong>储蓄、各式兼职打工</strong></div>
+          <div class="profile-cell"><span>固有武器</span><strong>真诚（Sincerity）· AR</strong></div>
+        </div>
+
+        <p class="dossier-bio">
+          表面容易较真、嘴上总把「快倒闭算了」挂在嘴边，实则比任何人都珍惜阿拜多斯学园与这片街区。为了帮学校清偿庞大债务，她在柴关拉面等处默默兼职，对第一份薪水买来的旧包也珍视不已——是嘴硬心软、值得托付后背的可靠一年级生。
+        </p>
+
+        <div class="doc-foot" style="border-top: 1px solid var(--hairline); padding-top: 12px;">
+          <span class="mono">配色说明：遵循 §9，五套服装共用统一档案馆色系</span>
+          <span class="badge badge-done">5 套立绘已归档</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. 五套服装陈列 -->
+    <div>
+      <div class="sec-head">
+        <h2><span class="sec-roman">I.</span> 五套服装立绘陈列</h2>
+        <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">点击任意藏品切换上方主展台 · 新春白底差分采用卡纸相框装裱</span>
+      </div>
+      <div class="outfit-grid" id="outfit-selector">
+        {
+          outfits.map((o, i) => (
+            <button
+              type="button"
+              class={`outfit-plate glass glass-hover ${i === 0 ? 'is-selected' : ''}`}
+              data-outfit-full={o.full}
+              data-outfit-expr={o.expr}
+              data-outfit-title={o.title}
+              data-outfit-note={o.note}
+              data-outfit-exprlabel={o.exprLabel}
+              data-outfit-matted={String(o.matted)}
+            >
+              <div class="outfit-art-box">
+                <img src={o.full} alt={`${o.name}立绘`} />
+                <span class={`outfit-mat-thumb ${o.key === 'newyear' ? 'is-jpg-mat' : ''}`} title={o.key === 'newyear' ? '白底 JPG 差分采用象牙卡纸相框装裱' : undefined}>
+                  <img src={o.expr} alt={`${o.name}微笑差分`} />
+                </span>
+              </div>
+              <div class="outfit-plate-title">
+                <span>{o.name}</span>
+                <span class="mono" style="font-size: 0.7rem; color: var(--accent-cyan);">{o.num}</span>
+              </div>
+              <span class="outfit-plate-sub">{o.sub}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- C. 语录精选 -->
+    <div>
+      <div class="sec-head">
+        <h2><span class="sec-roman">II.</span> 语录与剧情台词精选</h2>
+        <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">摘自官方语音对照表与主线 / 好感剧情整理</span>
+      </div>
+      <div class="quote-grid">
+        {
+          quotes.map((q) => (
+            <blockquote class="quote-card glass">
+              <p class="quote-jp">{q.jp}</p>
+              <p class="quote-cn">{q.cn}</p>
+              <footer class="quote-src">
+                <span class="mono">{q.src}</span>
+                <span>{q.kind}</span>
+              </footer>
+            </blockquote>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- D. 溯源图集（外链模式） -->
+    <div>
+      <div class="sec-head">
+        <h2><span class="sec-roman">III.</span> 溯源图集（外链模式缩略卡）</h2>
+        <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">PIXIV EXTERNAL INDEX · 全部带可溯源作品 ID</span>
+      </div>
+      <div class="pixiv-grid">
+        {
+          pixiv.map((p) => (
+            <a href={`https://www.pixiv.net/artworks/${p.id}`} target="_blank" rel="noopener noreferrer" class="pixiv-card glass glass-hover">
+              <div class="pixiv-thumb">
+                <img src={p.img} alt={`${p.title} · pixiv ${p.id}`} />
+                <span class="pixiv-id-pill mono">#{p.id}</span>
+              </div>
+              <div class="pixiv-title">{p.title}</div>
+              <div class="pixiv-foot mono">
+                <span>可溯源 ID</span>
+                <span>Pixiv 外链 ↗</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+      <p class="archival-footnote">
+        ※ 缩略图取自带作品 ID 的可溯源馆藏，正式上线按外链模式引用；无标注同人图默认不上站。
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
+  document.addEventListener('astro:page-load', () => {
+    const __guard = document.getElementById('outfit-selector');
+    if (!__guard || __guard.dataset.pageInit) return;
+    __guard.dataset.pageInit = '1';
+    // 服装展台切换（含新春 JPG 卡纸相框兜底）
+    const mainArt = document.getElementById('char-main-art') as HTMLImageElement;
+    const exprImg = document.getElementById('char-expr-img') as HTMLImageElement;
+    const exprFrame = document.getElementById('char-expr-frame');
+    const exprLabel = document.getElementById('char-expr-label');
+    const stageName = document.getElementById('char-stage-name');
+    const stageNote = document.getElementById('char-stage-note');
+
+    document.querySelectorAll<HTMLButtonElement>('#outfit-selector .outfit-plate').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document
+          .querySelectorAll<HTMLButtonElement>('#outfit-selector .outfit-plate')
+          .forEach((b) => b.classList.toggle('is-selected', b === btn));
+        if (mainArt) {
+          mainArt.src = btn.dataset.outfitFull ?? '';
+          mainArt.alt = `${btn.dataset.outfitTitle ?? ''} 主展台立绘`;
+        }
+        if (exprImg) exprImg.src = btn.dataset.outfitExpr ?? '';
+        if (exprFrame) exprFrame.classList.toggle('is-matted', btn.dataset.outfitMatted === 'true');
+        if (exprLabel) exprLabel.textContent = btn.dataset.outfitExprlabel ?? '';
+        if (stageName) stageName.textContent = btn.dataset.outfitTitle ?? '';
+        if (stageNote) stageNote.textContent = btn.dataset.outfitNote ?? '';
+      });
+    });
+  });
+</script>

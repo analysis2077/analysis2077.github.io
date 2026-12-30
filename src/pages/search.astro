@@ -1,0 +1,176 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="全站搜索 · 打工战士之家" active="search">
+  <div class="p2-inner">
+    <header class="subpage-hero">
+      <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <span style="color: var(--ink-primary);">全站搜索</span>
+      </div>
+      <h1>站内搜索</h1>
+      <p>
+        覆盖学校笔记、个人笔记（6 门学科分卷与核心定理）、讨论班日程、个人随笔与作品代码库——纯静态索引，浏览器内即时查询。
+      </p>
+    </header>
+
+    <div class="filter-bar glass-strong search-bar-single" data-pagefind-ignore>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+      <input type="search" id="s-q" class="field-input" placeholder="试试：测度与积分 / BPDE / Lax–Milgram / 讨论班 / Manim …" autocomplete="off" autofocus />
+    </div>
+
+    <p class="result-count mono" id="s-count" hidden></p>
+
+    <div class="manuscript-section glass" id="s-initial">
+      <h2><span>输入关键词开始搜索</span></h2>
+      <p>索引在每次网站构建时由 Pagefind 自动生成；中英文学科名、课程编号（如 MATH-101 / GRAD-502）、定理名与随笔正文均支持检索。</p>
+    </div>
+
+    <div class="empty-state-center glass" id="s-none" hidden>
+      <img src="/assets/expr-uniform-curious.png" alt="黑见芹香好奇表情" />
+      <h3>没有匹配的结果</h3>
+      <p style="font-size: 0.86rem; color: var(--ink-secondary);">「翻遍了书架也没找到这一条呢……换个简称（如 ODE / BPDE）或中文关键词试试？」</p>
+    </div>
+
+    <div id="s-results"></div>
+
+    <p style="margin-top: 16px; text-align: center;">
+      <button type="button" id="s-more" class="btn btn-glass btn-sm" hidden>加载更多结果 ↓</button>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .search-bar-single {
+    grid-template-columns: auto 1fr;
+  }
+  .search-hit {
+    display: block;
+    text-decoration: none;
+    color: var(--ink-primary);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-md);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .search-hit:hover { border-color: var(--glass-border-hover); transform: translateY(-1px); }
+  .search-hit .hit-title { font-weight: 600; margin-bottom: 6px; }
+  .search-hit .hit-crumb { font-size: 0.72rem; color: var(--ink-muted); font-family: var(--font-mono); margin-bottom: 6px; }
+  .search-hit .hit-excerpt { font-size: 0.85rem; color: var(--ink-secondary); line-height: 1.7; }
+  .search-hit mark { background: rgba(59, 182, 203, 0.28); color: inherit; border-radius: 3px; padding: 0 2px; }
+</style>
+
+<script>
+  // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
+  document.addEventListener('astro:page-load', () => {
+    const __guard = document.getElementById('s-q');
+    if (!__guard || __guard.dataset.pageInit) return;
+    __guard.dataset.pageInit = '1';
+    const input = document.getElementById('s-q') as HTMLInputElement;
+    const count = document.getElementById('s-count')!;
+    const initial = document.getElementById('s-initial')!;
+    const none = document.getElementById('s-none')!;
+    const results = document.getElementById('s-results')!;
+    const more = document.getElementById('s-more')!;
+
+    const PAGE = 8;
+    let pagefind: any = null;
+    let searchRes: any = null;
+    let shown = 0;
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function load() {
+      const pfUrl = ['/pagefind', 'pagefind.js'].join('/');
+      if (!pagefind) pagefind = await import(/* @vite-ignore */ pfUrl);
+      return pagefind;
+    }
+
+    function show(mode: 'initial' | 'none' | 'results') {
+      initial.hidden = mode !== 'initial';
+      none.hidden = mode !== 'none';
+      if (mode !== 'results') {
+        count.hidden = true;
+        more.hidden = true;
+      }
+    }
+
+    function crumb(url: string) {
+      const labels: Record<string, string> = {
+        '': '首页',
+        about: '个人介绍',
+        'school-notes': '学校笔记',
+        notes: '个人笔记',
+        seminars: '讨论班',
+        essays: '个人随笔',
+        works: '作品与代码库',
+        character: '角色档案（彩蛋）',
+        search: '搜索',
+      };
+      return url
+        .replace(/^\/|\/$/g, '')
+        .split('/')
+        .map((p, i) => (i === 0 ? labels[p] ?? p : decodeURIComponent(p).replace(/\/$/, '')))
+        .join(' › ');
+    }
+
+    async function renderMore() {
+      if (!searchRes) return;
+      const slice = searchRes.results.slice(shown, shown + PAGE);
+      for (const r of slice) {
+        const data = await r.data();
+        const a = document.createElement('a');
+        a.className = 'search-hit';
+        a.href = data.url;
+        const crumbEl = document.createElement('div');
+        crumbEl.className = 'hit-crumb';
+        crumbEl.textContent = crumb(data.url);
+        const title = document.createElement('div');
+        title.className = 'hit-title';
+        title.innerHTML = data.meta?.title ?? data.url;
+        const excerpt = document.createElement('div');
+        excerpt.className = 'hit-excerpt';
+        excerpt.innerHTML = data.excerpt ?? '';
+        a.append(crumbEl, title, excerpt);
+        results.appendChild(a);
+      }
+      shown += slice.length;
+      more.hidden = shown >= searchRes.results.length;
+    }
+
+    async function run() {
+      const q = input.value.trim();
+      if (!q) {
+        searchRes = null;
+        results.innerHTML = '';
+        show('initial');
+        return;
+      }
+      try {
+        const pf = await load();
+        searchRes = await pf.search(q);
+      } catch {
+        show('initial');
+        return;
+      }
+      shown = 0;
+      results.innerHTML = '';
+      if (!searchRes.results.length) {
+        show('none');
+        return;
+      }
+      count.textContent = `找到 ${searchRes.results.length} 条结果`;
+      count.hidden = false;
+      show('results');
+      await renderMore();
+    }
+
+    input?.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(run, 180);
+    });
+    more?.addEventListener('click', renderMore);
+  });
+</script>

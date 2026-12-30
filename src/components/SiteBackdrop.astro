@@ -1,0 +1,59 @@
+---
+// 全站动态场景背景：双官方 Live2D 纪念大厅层 + 极光 + 纱幕 + 晴空粒子 + 夏莱星盘
+// 由 Base 布局渲染于每页，配合背景引擎（Base 内）实现轮播/视差/滚轮柔焦
+const SCENES = [
+  {
+    id: 'swing',
+    src: '/assets/memorial-swing.mp4',
+    poster: '/assets/memorial-swing-poster.jpg',
+    pos: '45% 24%',
+    label: '黄昏秋千',
+  },
+  {
+    id: 'newyear',
+    src: '/assets/memorial-newyear.mp4',
+    poster: '/assets/memorial-newyear-poster.jpg',
+    pos: '40% 24%',
+    label: '新春廊下',
+  },
+];
+---
+
+<div class="site-backdrop" aria-hidden="true" data-pagefind-ignore>
+  <div class="portal-bg-stage">
+    {
+      SCENES.map((c, i) => (
+        <video
+          class={`portal-bg-layer ${i === 0 ? 'is-active' : ''}`}
+          style={`object-position: ${c.pos}`}
+          muted
+          loop
+          playsinline
+          preload={i === 0 ? 'auto' : 'metadata'}
+          poster={c.poster}
+          data-cover-video
+          data-label={c.label}
+        >
+          <source src={c.src} type="video/mp4" />
+        </video>
+      ))
+    }
+  </div>
+
+  <div class="portal-aurora"></div>
+  <div class="portal-scrim"></div>
+  <canvas id="sky-canvas" class="portal-sky-canvas"></canvas>
+
+  <svg class="ba-blueprint-svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" fill="none">
+    <g class="ba-orbit-cw">
+      <circle cx="960" cy="140" r="190" stroke="var(--halo-stroke)" stroke-width="1" />
+      <line x1="740" y1="140" x2="1180" y2="140" stroke="var(--halo-stroke)" stroke-width="0.7" />
+      <line x1="960" y1="-50" x2="960" y2="330" stroke="var(--halo-stroke)" stroke-width="0.7" />
+    </g>
+    <g class="ba-orbit-ccw">
+      <circle cx="960" cy="140" r="136" stroke="var(--halo-stroke)" stroke-width="0.95" stroke-dasharray="5 7" />
+      <polygon points="960,96 998,162 922,162" stroke="var(--halo-stroke)" stroke-width="0.9" />
+    </g>
+    <ellipse class="ba-halo-breath" cx="220" cy="490" rx="160" ry="54" transform="rotate(-14 220 490)" stroke="var(--halo-stroke)" stroke-width="1" />
+  </svg>
+</div>

@@ -1,0 +1,114 @@
+site_url: https://analysis2077.github.io
+backend:
+  name: github
+  repo: analysis2077/analysis2077.github.io
+  branch: main
+media_folder: public/assets
+public_folder: /assets
+collections:
+  - name: schoolNotes
+    label: 学校笔记（本科/研究生）
+    folder: src/content/school-notes
+    create: true
+    slug: '{{code}}'
+    fields:
+      - { name: code, label: 课程编号, widget: string }
+      - { name: title, label: 课程标题, widget: string }
+      - { name: enTitle, label: 英文名, widget: string, required: false }
+      - { name: stage, label: 培养阶段, widget: select, options: [{ label: 本科阶段, value: undergrad }, { label: 研究生阶段, value: grad }] }
+      - { name: term, label: 学期, widget: string }
+      - { name: textbook, label: 参考教材, widget: string, required: false }
+      - { name: tags, label: 标签, widget: list, default: [] }
+      - { name: status, label: 状态, widget: select, options: [done, wip] }
+      - { name: date, label: 修订日期, widget: string }
+      - { name: pages, label: 页数, widget: number }
+      - { name: size, label: 文件大小, widget: string, default: '—', required: false }
+      - { name: pdf, label: PDF 路径或 Releases 直链, widget: string, default: /assets/pdf/placeholder.pdf }
+      - { name: summary, label: 列表摘要, widget: text }
+      - { name: lead, label: 详情导语, widget: text, required: false }
+
+  - name: personalNotes
+    label: 个人笔记（学科长卷）
+    folder: src/content/personal-notes
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { name: order, label: 排序权重, widget: number, default: 10 }
+      - { name: abbr, label: 英文简称徽章, widget: string }
+      - { name: title, label: 中文学科名, widget: string }
+      - { name: enTitle, label: 英文学科名, widget: string }
+      - { name: branch, label: 学科大类, widget: select, options: [分析与方程, 代数与几何, 拓扑与概率, 其他专题] }
+      - { name: status, label: 状态, widget: select, options: [done, wip] }
+      - { name: totalPages, label: 累计页数, widget: number }
+      - { name: plannedPages, label: 预计总篇幅, widget: string, required: false }
+      - { name: date, label: 最近修订, widget: string }
+      - { name: version, label: 版本号, widget: string, default: v1.0 }
+      - { name: tags, label: 关键词, widget: list, default: [] }
+      - { name: summary, label: 卡片摘要, widget: text }
+      - { name: lead, label: 详情导语, widget: text, required: false }
+      - { name: cover, label: 封面图路径, widget: string, default: /assets/scene-bluesky-117592618.jpg }
+      - { name: fullPdf, label: 完整合订本直链（建议 GitHub Releases）, widget: string, default: /assets/pdf/placeholder.pdf }
+      - { name: fullSize, label: 合订本大小, widget: string, default: '—' }
+
+  - name: seminars
+    label: 讨论班
+    folder: src/content/seminars
+    create: true
+    slug: '{{code}}'
+    fields:
+      - { name: code, label: 期次编号, widget: string }
+      - { name: title, label: 讨论班名称, widget: string }
+      - { name: enTitle, label: 英文名, widget: string, required: false }
+      - { name: status, label: 状态, widget: select, options: [{ label: 进行中, value: ongoing }, { label: 已结课, value: archived }] }
+      - { name: term, label: 举办学期, widget: string }
+      - { name: scheduleNote, label: 时间安排说明, widget: string, required: false }
+      - { name: organizer, label: 组织成员, widget: string, default: 站主与同好 }
+      - { name: tags, label: 标签, widget: list, default: [] }
+      - { name: summary, label: 卡片简介, widget: text }
+      - { name: lead, label: 专题导语, widget: text, required: false }
+      - { name: date, label: 最近更新, widget: string }
+      - { name: bundlePdf, label: 汇总讲义 PDF（可选）, widget: string, required: false }
+
+  - name: essays
+    label: 个人随笔（三板块）
+    folder: src/content/essays
+    create: true
+    slug: '{{category}}-{{slug}}'
+    fields:
+      - { name: title, label: 文章标题, widget: string }
+      - { name: subtitle, label: 副标题, widget: string, required: false }
+      - { name: category, label: 所属板块, widget: select, options: [{ label: ① 数学史与人物, value: history }, { label: ② 概念科普, value: expository }, { label: ③ 理论专题, value: theory }] }
+      - { name: date, label: 发布日期, widget: string }
+      - { name: readTime, label: 预计阅读时长, widget: string, default: 8 分钟 }
+      - { name: tags, label: 标签, widget: list, default: [] }
+      - { name: summary, label: 摘要, widget: text }
+      - { name: isNew, label: NEW 标记, widget: boolean, default: false }
+      - { name: body, label: 正文（Markdown）, widget: markdown }
+
+  - name: works
+    label: 作品与代码库
+    folder: src/content/works
+    create: true
+    slug: '{{kind}}-{{slug}}'
+    fields:
+      - { name: title, label: 作品名称, widget: string }
+      - { name: kind, label: 分类, widget: select, options: [{ label: ① LaTeX 模板, value: latex }, { label: ② Manim 可视化代码, value: manim }] }
+      - { name: version, label: 版本号, widget: string, default: v1.0 }
+      - { name: date, label: 更新日期, widget: string }
+      - { name: tags, label: 标签, widget: list, default: [] }
+      - { name: summary, label: 简介, widget: text }
+      - { name: repoUrl, label: GitHub 仓库链接, widget: string }
+      - { name: demoUrl, label: 预览/视频外链, widget: string, required: false }
+      - { name: demoLabel, label: 预览按钮文案, widget: string, default: 在线预览 }
+      - { name: snippetLang, label: 代码语言, widget: string, default: tex }
+      - { name: snippet, label: 核心代码片段, widget: text, required: false }
+
+  - name: changelog
+    label: 更新日志
+    folder: src/content/changelog
+    create: true
+    slug: '{{date}}-{{slug}}'
+    fields:
+      - { name: date, label: 日期, widget: string }
+      - { name: text, label: 内容, widget: text }
+      - { name: status, label: 状态, widget: select, options: [new, done, wip] }

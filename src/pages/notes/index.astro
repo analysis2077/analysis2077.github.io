@@ -1,0 +1,161 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const subjects = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
+const branches = [...new Set(subjects.map((s) => s.data.branch))];
+const totalPages = subjects.reduce((sum, s) => sum + s.data.totalPages, 0);
+const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0);
+---
+
+<Base title="个人笔记 · 按学科总览 · 打工战士之家" active="notes">
+  <div class="p2-inner">
+    <header class="subpage-hero">
+      <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <span style="color: var(--ink-primary);">个人笔记</span>
+      </div>
+      <h1>个人笔记 · 学科总库</h1>
+      <p>
+        按数学分支独立编撰的个人长卷讲义（面向 5,000+ 页长期规模设计：每门学科拆卷提供轻量 PDF 与完整合订本直链，支持无缝扩展至 10–15 门学科）。
+      </p>
+    </header>
+
+    <!-- 规模概览条 -->
+    <div class="archive-stat-strip" data-pagefind-ignore>
+      <div class="archive-stat-item glass">
+        <span class="archive-stat-num mono">{subjects.length} 门</span>
+        <span class="archive-stat-label">当前已建学科（可扩展至 15 门）</span>
+      </div>
+      <div class="archive-stat-item glass">
+        <span class="archive-stat-num mono">{totalVolumes} 卷</span>
+        <span class="archive-stat-label">独立分册 LaTeX PDF</span>
+      </div>
+      <div class="archive-stat-item glass">
+        <span class="archive-stat-num mono">{totalPages.toLocaleString()} 页</span>
+        <span class="archive-stat-label">累计规划与整理篇幅</span>
+      </div>
+      <div class="archive-stat-item glass">
+        <span class="archive-stat-num mono">分卷 + 合订</span>
+        <span class="archive-stat-label">千页长卷秒开阅读模式</span>
+      </div>
+    </div>
+
+    <!-- 学科大类筛选 + 搜索（方便 6 科扩至 15 科） -->
+    <div class="section-tabs glass-strong" data-pagefind-ignore>
+      <div class="tab-group" role="tablist" aria-label="学科大类筛选">
+        <button type="button" class="tab-pill is-active" data-branch-tab="all">
+          全部学科 <span class="tab-count">{subjects.length}</span>
+        </button>
+        {
+          branches.map((b) => (
+            <button type="button" class="tab-pill" data-branch-tab={b}>
+              {b} <span class="tab-count">{subjects.filter((s) => s.data.branch === b).length}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="tab-group">
+        <input
+          type="search"
+          id="pn-kw"
+          class="field-input"
+          style="min-width: 230px;"
+          placeholder="搜索中英文学科名、ODE / BPDE / 泛函…"
+          aria-label="筛选个人笔记学科"
+        />
+      </div>
+    </div>
+
+    <!-- 学科卡片网格 -->
+    <div class="subject-grid" id="pn-grid">
+      {
+        subjects.map((s) => (
+          <a
+            href={`/notes/${s.id}/`}
+            class="subject-card glass glass-hover"
+            data-branch={s.data.branch}
+            data-search={`${s.data.abbr} ${s.data.title} ${s.data.enTitle} ${s.data.branch} ${s.data.tags.join(' ')} ${s.data.summary}`}
+          >
+            <div class="subject-cover">
+              <img src={s.data.cover} alt={`${s.data.title} 封面氛围`} loading="lazy" />
+              <div class="subject-cover-scrim" />
+              <span class="subject-abbr mono">{s.data.abbr}</span>
+              <span class="subject-pages-pill mono">{s.data.volumes.length} 卷 · {s.data.totalPages} 页</span>
+            </div>
+            <div class="subject-body">
+              <div class="badge-row">
+                <span class={`badge badge-${s.data.status}`}>
+                  <i class="badge-dot" />{s.data.status === 'done' ? '主体完稿' : '持续增补'}
+                </span>
+                <span class="badge mono">{s.data.version}</span>
+              </div>
+              <h2 class="subject-title-zh">{s.data.title}</h2>
+              <div class="subject-title-en">{s.data.enTitle}</div>
+              <p class="subject-summary">{s.data.summary}</p>
+              <div class="subject-foot">
+                <span>{s.data.tags.slice(0, 3).join(' · ')}</span>
+                <span class="mono" style="color: var(--accent-blue);">进入分卷 →</span>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="empty-state-center glass" id="pn-empty" hidden>
+      <img src="/assets/expr-uniform-curious.png" alt="黑见芹香好奇表情" />
+      <h3>暂时没有匹配的学科卡片</h3>
+      <p style="font-size: 0.86rem; color: var(--ink-secondary);">「这门分支也许还在草稿计划里，先清除关键词看看现有 6 门学科吧。」</p>
+      <button type="button" class="btn btn-primary btn-sm" id="pn-reset">显示全部学科</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
+  document.addEventListener('astro:page-load', () => {
+    const __guard = document.getElementById('pn-kw');
+    if (!__guard || __guard.dataset.pageInit) return;
+    __guard.dataset.pageInit = '1';
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-branch-tab]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('#pn-grid .subject-card')];
+    const kw = document.getElementById('pn-kw') as HTMLInputElement;
+    const emptyEl = document.getElementById('pn-empty')!;
+    let activeBranch = 'all';
+
+    function apply() {
+      const q = kw.value.trim().toLowerCase();
+      let shown = 0;
+      for (const c of cards) {
+        const okBr = activeBranch === 'all' || c.dataset.branch === activeBranch;
+        const okKw = !q || (c.dataset.search ?? '').toLowerCase().includes(q);
+        const show = okBr && okKw;
+        c.style.display = show ? '' : 'none';
+        if (show) shown++;
+      }
+      emptyEl.hidden = shown !== 0;
+    }
+
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        activeBranch = t.dataset.branchTab ?? 'all';
+        tabs.forEach((x) => x.classList.toggle('is-active', x === t));
+        apply();
+      }),
+    );
+    kw?.addEventListener('input', apply);
+    document.getElementById('pn-reset')?.addEventListener('click', () => {
+      activeBranch = 'all';
+      kw.value = '';
+      tabs.forEach((x) => x.classList.toggle('is-active', x.dataset.branchTab === 'all'));
+      apply();
+    });
+
+    const qParam = new URLSearchParams(location.search).get('q');
+    if (qParam) {
+      kw.value = qParam;
+      apply();
+    }
+  });
+</script>

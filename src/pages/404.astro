@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="404 · 这条证明路径尚未编目 · 打工战士之家" active="none">
+  <div class="p2-inner nf-outer" data-pagefind-ignore>
+    <!-- 主元素：大哭 Q 版芹香贴纸卡 -->
+    <figure class="nf-sticker">
+      <img src="/assets/404-serika-crying.png" alt="蹲在地上大哭的黑见芹香 Q 版立绘" />
+    </figure>
+
+    <span class="nf-code mono">ERROR 404 · UNDEFINED LEMMA</span>
+    <h1 class="nf-title">这条证明路径尚未编目</h1>
+    <p class="nf-quote">「呜哇——连路径都找不到啦……不、不是我弄丢的哦！？」</p>
+    <p class="nf-hint">可能该笔记已迁移栏目、路径拼写有误，或这份推导还在草稿箱里待排版。</p>
+
+    <div class="nf-ctas">
+      <a href="/" class="btn btn-primary">返回首页门户</a>
+      <a href="/notes/" class="btn btn-glass">查阅个人笔记</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* 极简：单一居中列，贴纸卡为主角，场景背景自然透出 */
+  .nf-outer {
+    min-height: calc(100vh - 170px);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .nf-sticker {
+    width: min(340px, 62vw);
+    margin-bottom: 26px;
+    transform: rotate(-2deg);
+    filter: drop-shadow(0 18px 30px rgba(7, 15, 36, 0.30));
+  }
+  .nf-sticker img {
+    display: block;
+    width: 100%;
+  }
+  .nf-code {
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    color: var(--accent-rose);
+    margin-bottom: 10px;
+  }
+  .nf-title {
+    font-size: 2.05rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 12px;
+  }
+  .nf-quote {
+    font-size: 0.98rem;
+    color: var(--ink-primary);
+    margin-bottom: 8px;
+  }
+  .nf-hint {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+  }
+  .nf-ctas {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 768px) {
+    .nf-title { font-size: 1.5rem; }
+  }
+</style>

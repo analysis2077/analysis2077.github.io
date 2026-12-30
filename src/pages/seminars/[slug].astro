@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const items = await getCollection('seminars');
+  return items.map((seminar) => ({
+    params: { slug: seminar.id },
+    props: { seminar },
+  }));
+}
+
+const { seminar } = Astro.props;
+const isOngoing = seminar.data.status === 'ongoing';
+---
+
+<Base title={`${seminar.data.title} · 讨论班 · 打工战士之家`} active="seminars">
+  <div class="p3-inner">
+    <aside class="p3-rail">
+      <div class="rail-box glass">
+        <div class="rail-title mono">SEMINAR INFO · 讨论班档案</div>
+        <dl class="meta-kv">
+          <dt>期次编号</dt><dd class="mono">{seminar.data.code}</dd>
+          <dt>当前状态</dt>
+          <dd>
+            <span class={`badge ${isOngoing ? 'badge-wip' : 'badge-done'}`}>
+              <i class="badge-dot" />{isOngoing ? '进行中' : '已结课'}
+            </span>
+          </dd>
+          <dt>举办学期</dt><dd class="mono">{seminar.data.term}</dd>
+          <dt>组织成员</dt><dd>{seminar.data.organizer}</dd>
+          <dt>安排节奏</dt><dd>{seminar.data.scheduleNote || '定期研讨'}</dd>
+          <dt>累计讲次</dt><dd class="mono">{seminar.data.sessions.length} 讲</dd>
+          <dt>最近更新</dt><dd class="mono">{seminar.data.date}</dd>
+        </dl>
+      </div>
+
+      <div class="rail-box glass">
+        <div class="rail-title mono">ON THIS PAGE · 专题导览</div>
+        <ul class="anchor-links">
+          <li><a href="#sem-schedule"><span>报告日程与讲义表</span><span class="mono">§1</span></a></li>
+          {seminar.data.prerequisites.length > 0 && <li><a href="#sem-prereq"><span>前置知识要求</span><span class="mono">§2</span></a></li>}
+          {seminar.data.references.length > 0 && <li><a href="#sem-refs"><span>核心参考书目</span><span class="mono">§3</span></a></li>}
+          <li><a href="/seminars/"><span>返回全部讨论班</span><span class="mono">←</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="p3-main">
+      <header class="p3-header glass-hero">
+        <img class="p3-header-bg" src={seminar.data.cover} alt="" aria-hidden="true" />
+        <div class="p3-header-body">
+          <div class="breadcrumb">
+            <a href="/">首页</a><span>/</span>
+            <a href="/seminars/">讨论班</a><span>/</span>
+            <span class="mono" style="color: var(--ink-primary);">{seminar.data.code}</span>
+          </div>
+          <div class="badge-row" style="margin-top: 8px;">
+            <span class={`badge ${isOngoing ? 'badge-wip' : 'badge-done'}`}>
+              <i class="badge-dot" />{isOngoing ? '进行中' : '已结课'}
+            </span>
+            <span class="badge mono">{seminar.data.term}</span>
+            <span class="badge badge-pdf">{seminar.data.sessions.length} 讲</span>
+            <span style="font-size: 0.76rem; color: var(--ink-muted);">{seminar.data.tags.join(' · ')}</span>
+          </div>
+          <h1>{seminar.data.title}</h1>
+          {seminar.data.enTitle && <p class="italic" style="font-size: 0.86rem; color: var(--ink-muted); margin-top: -2px;">{seminar.data.enTitle}</p>}
+          <p class="p3-lead">{seminar.data.lead || seminar.data.summary}</p>
+        </div>
+      </header>
+
+      {
+        seminar.data.bundlePdf && (
+          <div class="pdf-toolbar glass-strong" data-pagefind-ignore>
+            <div class="pdf-toolbar-info">
+              <span class="mono" style="color: var(--accent-blue); font-weight: 600;">讨论班汇总讲义</span>
+              {seminar.data.bundlePages > 0 && <><span>·</span><span class="mono">共 {seminar.data.bundlePages} 页</span></>}
+              <span>·</span><span>收录已归档各讲板书与补全证明</span>
+            </div>
+            <div class="pdf-toolbar-actions">
+              <a class="btn btn-primary btn-sm" href={seminar.data.bundlePdf} target="_blank" rel="noopener">在线阅读合集</a>
+              <a class="btn btn-glass btn-sm" href={seminar.data.bundlePdf} download>下载汇总 PDF</a>
+            </div>
+          </div>
+        )
+      }
+
+      <!-- 报告日程与讲义记录表 -->
+      <article id="sem-schedule" class="manuscript-section glass">
+        <h2>
+          <span>一、报告日程与讲义记录</span>
+          <span class="mono" style="font-size: 0.74rem; color: var(--accent-blue);">SCHEDULE · {seminar.data.sessions.length} SESSIONS</span>
+        </h2>
+        <div style="overflow-x: auto;">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>讲次</th>
+                <th>日期</th>
+                <th>报告主题</th>
+                <th>主讲人</th>
+                <th>讲义 / 备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                seminar.data.sessions.map((item) => (
+                  <tr>
+                    <td class="mono" style="white-space: nowrap;">{item.no}</td>
+                    <td class="mono" style="white-space: nowrap;">{item.date}</td>
+                    <td>
+                      <strong style="font-weight: 600;">{item.topic}</strong>
+                      {item.note && <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 2px;">{item.note}</div>}
+                    </td>
+                    <td style="white-space: nowrap;">{item.speaker}</td>
+                    <td class="mono" style="white-space: nowrap;">
+                      {item.pdf ? (
+                        <a href={item.pdf} target="_blank" rel="noopener">PDF 讲义 ↗</a>
+                      ) : (
+                        <span style="color: var(--ink-muted);">待上传</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      {
+        seminar.data.prerequisites.length > 0 && (
+          <article id="sem-prereq" class="manuscript-section glass">
+            <h2>
+              <span>二、前置知识要求</span>
+              <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">PREREQUISITES</span>
+            </h2>
+            <ul style="margin-left: 20px; font-size: 0.87rem; color: var(--ink-secondary); line-height: 1.85;">
+              {seminar.data.prerequisites.map((p) => <li>{p}</li>)}
+            </ul>
+          </article>
+        )
+      }
+
+      {
+        seminar.data.references.length > 0 && (
+          <article id="sem-refs" class="manuscript-section glass">
+            <h2>
+              <span>三、核心参考书目</span>
+              <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">REFERENCES</span>
+            </h2>
+            <ul style="margin-left: 20px; font-size: 0.87rem; color: var(--ink-secondary); line-height: 1.85;">
+              {seminar.data.references.map((r) => <li>{r}</li>)}
+            </ul>
+          </article>
+        )
+      }
+    </div>
+  </div>
+</Base>

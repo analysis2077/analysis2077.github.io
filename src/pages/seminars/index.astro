@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const all = (await getCollection('seminars')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const ongoing = all.filter((s) => s.data.status === 'ongoing');
+const archived = all.filter((s) => s.data.status === 'archived');
+---
+
+<Base title="讨论班 · 打工战士之家" active="seminars">
+  <div class="p2-inner">
+    <header class="subpage-hero">
+      <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <span style="color: var(--ink-primary);">讨论班</span>
+      </div>
+      <h1>讨论班 · Reading Seminars</h1>
+      <p>
+        每张卡片呈现讨论班的核心主题、学期与状态；点进去是完整专题页，收录每次报告的日程表、主讲人、板书讲义 PDF 与核心书目。
+      </p>
+    </header>
+
+    <div class="section-tabs glass-strong" data-pagefind-ignore>
+      <div class="tab-group" role="tablist" aria-label="讨论班状态筛选">
+        <button type="button" class="tab-pill is-active" data-sem-tab="all">
+          全部讨论班 <span class="tab-count">{all.length}</span>
+        </button>
+        <button type="button" class="tab-pill" data-sem-tab="ongoing">
+          进行中 <span class="tab-count">{ongoing.length}</span>
+        </button>
+        <button type="button" class="tab-pill" data-sem-tab="archived">
+          已结课归档 <span class="tab-count">{archived.length}</span>
+        </button>
+      </div>
+      <span class="result-count mono" id="sem-count">共 {all.length} 期讨论班</span>
+    </div>
+
+    <div class="seminar-grid" id="sem-grid">
+      {
+        all.map((s) => (
+          <a
+            href={`/seminars/${s.id}/`}
+            class="seminar-card glass glass-hover"
+            data-status={s.data.status}
+          >
+            <div class="doc-card-head">
+              <span class="doc-code mono">{s.data.code} · {s.data.term}</span>
+              <div class="badge-row">
+                <span class={`badge ${s.data.status === 'ongoing' ? 'badge-wip' : 'badge-done'}`}>
+                  <i class="badge-dot" />
+                  {s.data.status === 'ongoing' ? '进行中' : '已结课'}
+                </span>
+                <span class="badge badge-pdf">{s.data.sessions.length} 讲</span>
+              </div>
+            </div>
+            <h3>{s.data.title}</h3>
+            {s.data.enTitle && <div class="seminar-en">{s.data.enTitle}</div>}
+            <p class="doc-excerpt">{s.data.summary}</p>
+            <div class="seminar-meta-line">
+              <span>组织：{s.data.organizer}</span>
+              {s.data.scheduleNote && <span>· {s.data.scheduleNote}</span>}
+            </div>
+            <div class="doc-foot">
+              <span>{s.data.tags.join(' · ')}</span>
+              <span class="mono" style="color: var(--accent-blue);">进入专题页 →</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<script>
+  // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
+  document.addEventListener('astro:page-load', () => {
+    const __guard = document.getElementById('sem-grid');
+    if (!__guard || __guard.dataset.pageInit) return;
+    __guard.dataset.pageInit = '1';
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-sem-tab]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('#sem-grid .seminar-card')];
+    const countEl = document.getElementById('sem-count')!;
+
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        const val = t.dataset.semTab ?? 'all';
+        tabs.forEach((x) => x.classList.toggle('is-active', x === t));
+        let shown = 0;
+        cards.forEach((c) => {
+          const ok = val === 'all' || c.dataset.status === val;
+          c.style.display = ok ? '' : 'none';
+          if (ok) shown++;
+        });
+        countEl.textContent = `显示 ${shown} / ${cards.length} 期`;
+      }),
+    );
+  });
+</script>

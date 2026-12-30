@@ -1,0 +1,392 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const schoolNotes = await getCollection('schoolNotes');
+const personalNotes = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
+const seminars = (await getCollection('seminars')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const essays = (await getCollection('essays')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const works = await getCollection('works');
+const logs = (await getCollection('changelog')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+
+const totalPersonalPages = personalNotes.reduce((sum, s) => sum + s.data.totalPages, 0);
+const undergradCount = schoolNotes.filter((n) => n.data.stage === 'undergrad').length;
+const gradCount = schoolNotes.filter((n) => n.data.stage === 'grad').length;
+const ongoingSeminars = seminars.filter((s) => s.data.status === 'ongoing').length;
+
+const leadSubject = personalNotes.find((s) => s.data.featured) ?? personalNotes[0];
+const leadSeminar = seminars.find((s) => s.data.featured) ?? seminars[0];
+const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
+---
+
+<Base title="打工战士之家 · 数学档案馆" chrome={false}>
+  <div class="site-canvas home-page" id="home-page">
+    <!-- 全幅透明门户封面（底层共享 Base.astro 常驻 Live2D 舞台） -->
+    <div class="portal-cover" id="portal-cover">
+      <!-- 右上角仅保留 2 枚极简控件（切场景 + 深浅色），左侧完全留白 -->
+      <div class="portal-top-strip portal-top-strip-minimal" data-pagefind-ignore>
+        <div class="badge-row">
+          <button
+            type="button"
+            class="badge glass-subtle badge-btn l2d-switch-btn"
+            aria-label="切换官方 Live2D 纪念大厅场景"
+            title="切换背景场景（黄昏秋千 ↔ 新春廊下）"
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            <span class="mono" data-l2d-label>黄昏秋千</span>
+          </button>
+          <button type="button" class="badge glass-subtle badge-btn theme-toggle" aria-label="切换深浅色" title="切换深浅色">
+            <svg class="ico-sun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" /></svg>
+            <svg class="ico-moon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+            <span class="mono">深浅</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="portal-center">
+        <div class="portal-pavilion">
+          <!-- 圆形门户头像：悬停柔和轻浮与磨砂印记渐显 · 点击绽放蔚蓝光环涟漪并直达馆藏 -->
+          <div
+            class="portal-avatar"
+            id="portal-avatar"
+            tabindex="0"
+            role="button"
+            aria-label="点击头像直达精选馆藏与更新日志"
+            title="点击直达馆藏"
+          >
+            <img src="/assets/scene-twilight-147986337.jpg" alt="黑见芹香暮色头像" />
+            <div class="portal-avatar-back">
+              <strong>Serika · Math</strong>
+              <span class="mono">2026 · 数学归档</span>
+            </div>
+          </div>
+
+          <h1 class="portal-title">打工战士之家</h1>
+          <hr class="portal-divider" />
+          <p class="portal-quote">
+            「欢迎回来，老师。今天的证明与讲义都整理好啦——推导卡壳的话，我也陪你一起算哦。」
+            <small>个人数学学习档案馆 · 学校笔记、千页学科长卷、讨论班、三板块随笔与 LaTeX / Manim 代码库</small>
+          </p>
+
+          <nav class="portal-pill-groups" aria-label="主门户分组导航">
+            <div class="portal-pill-row">
+              <a href="/" class="portal-pill is-current">首页</a>
+              <a href="/about/" class="portal-pill">个人介绍</a>
+              <a href="/school-notes/" class="portal-pill">学校笔记</a>
+              <a href="/notes/" class="portal-pill">个人笔记</a>
+              <a href="/seminars/" class="portal-pill">讨论班</a>
+              <a href="/essays/" class="portal-pill">个人随笔</a>
+              <a href="/works/" class="portal-pill">作品与代码库</a>
+            </div>
+            <div class="portal-pill-row">
+              <span class="portal-row-label">检索与外链</span>
+              <a href="/search/" class="portal-pill portal-pill-sub mono">全站搜索</a>
+              <a href="/works/?kind=latex" class="portal-pill portal-pill-sub mono">LaTeX 模板</a>
+              <a href="/works/?kind=manim" class="portal-pill portal-pill-sub mono">Manim 代码</a>
+              <a href="https://github.com/" class="portal-pill portal-pill-sub mono">GitHub</a>
+              <a href="https://www.bilibili.com/" class="portal-pill portal-pill-sub mono">bilibili</a>
+            </div>
+          </nav>
+        </div>
+      </div>
+
+      <div class="portal-bottom-strip" data-pagefind-ignore>
+        <a href="#home-below-fold" style="color: var(--ink-primary); font-size: 0.78rem;">↓ 精选馆藏与更新日志</a>
+        <span class="mono">analysis2077.github.io</span>
+      </div>
+    </div>
+
+    <!-- 折叠线以下：6 大内容栏目 + 精选卷宗 + 更新日志 -->
+    <div class="p1-below" id="home-below-fold">
+      <div>
+        <div class="sec-head">
+          <h2><span class="sec-roman">I.</span> 档案馆栏目总览</h2>
+          <a href="/notes/" class="sec-more">浏览 6 门学科个人笔记 →</a>
+        </div>
+        <div class="p1-dirs">
+          <a href="/school-notes/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 0ms">
+            <div class="dir-top">
+              <span class="dir-num">Section I · 学校笔记</span>
+              <span class="dir-count mono">本科 {undergradCount} · 研 {gradCount}</span>
+            </div>
+            <h3>本科与研究生课堂笔记</h3>
+            <p>按培养阶段分栏整理课堂随记、习题课精讲与期末试题页码索引，支持阶段切换与 PDF 直达。</p>
+            <div class="dir-foot"><span class="mono">/school-notes/</span><span>进入课堂目录 →</span></div>
+          </a>
+
+          <a href="/notes/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 60ms">
+            <div class="dir-top">
+              <span class="dir-num">Section II · 个人笔记</span>
+              <span class="dir-count mono">{personalNotes.length} 科 · {totalPersonalPages.toLocaleString()} 页</span>
+            </div>
+            <h3>按学科编撰的千页长卷</h3>
+            <p>覆盖数学分析、ODE、复分析、BPDE、测度与积分、泛函分析 6 门核心学科（可扩展至 15 门），分卷秒开 + 合订下载。</p>
+            <div class="dir-foot"><span class="mono">/notes/</span><span>查看学科卡片 →</span></div>
+          </a>
+
+          <a href="/seminars/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 120ms">
+            <div class="dir-top">
+              <span class="dir-num">Section III · 讨论班</span>
+              <span class="dir-count mono">{ongoingSeminars} 进行中 · 共 {seminars.length} 期</span>
+            </div>
+            <h3>Reading Seminars 专题页</h3>
+            <p>卡片呈现核心主题与节奏，点进去是完整讨论班页面：含报告日程表、主讲人、板书讲义与参考文献。</p>
+            <div class="dir-foot"><span class="mono">/seminars/</span><span>进入讨论班 →</span></div>
+          </a>
+
+          <a href="/essays/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 160ms">
+            <div class="dir-top">
+              <span class="dir-num">Section IV · 个人随笔</span>
+              <span class="dir-count mono">3 大板块 · {essays.length} 篇</span>
+            </div>
+            <h3>数学史 · 科普 · 理论专题</h3>
+            <p>分为「① 数学史与人物」「② 概念科普」「③ 理论专题」三个板块，以学术期刊衬线版式记录直觉与推导。</p>
+            <div class="dir-foot"><span class="mono">/essays/</span><span>阅读随笔 →</span></div>
+          </a>
+
+          <a href="/works/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 220ms">
+            <div class="dir-top">
+              <span class="dir-num">Section V · 作品与代码库</span>
+              <span class="dir-count mono">LaTeX · Manim ({works.length})</span>
+            </div>
+            <h3>LaTeX 模板与 Manim 可视化</h3>
+            <p>收录千页数学书籍模板、讨论班 Beamer 主题与动力系统 / 复分析 Manim 动画源码，支持页内展开复制。</p>
+            <div class="dir-foot"><span class="mono">/works/</span><span>查阅代码库 →</span></div>
+          </a>
+
+          <a href="/about/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 280ms">
+            <div class="dir-top">
+              <span class="dir-num">Section VI · 个人介绍</span>
+              <span class="dir-count mono">PROFILE · 含彩蛋</span>
+            </div>
+            <h3>站主档案与建站说明</h3>
+            <p>学习轨迹、分析与 PDE 关注方向、排版工具栈与联系方式；角落里还藏着本馆看板娘的彩蛋入口。</p>
+            <div class="dir-foot"><span class="mono">/about/</span><span>了解站主 →</span></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="p1-split">
+        <div>
+          <div class="sec-head">
+            <h2><span class="sec-roman">II.</span> 精选卷宗与动态</h2>
+            <a href="/notes/" class="sec-more">进入学科总库 →</a>
+          </div>
+          <div class="featured-stack">
+            {
+              leadSubject && (
+                <a href={`/notes/${leadSubject.id}/`} class="feat-lead glass glass-hover reveal" style="--reveal-delay: 0ms">
+                  <div class="badge-row">
+                    <span class="doc-code mono">{leadSubject.data.abbr} · 个人笔记长卷</span>
+                    <span class={`badge badge-${leadSubject.data.status}`}><i class="badge-dot" />{leadSubject.data.status === 'done' ? '主体完稿' : '持续增补'}</span>
+                    <span class="badge badge-pdf">{leadSubject.data.volumes.length} 卷 · {leadSubject.data.totalPages} 页</span>
+                  </div>
+                  <h3>{leadSubject.data.title} · <span class="italic" style="font-weight: 400; font-size: 0.92rem; color: var(--ink-muted);">{leadSubject.data.enTitle}</span></h3>
+                  <p>{leadSubject.data.summary}</p>
+                  <div class="doc-foot">
+                    <span>关键词：{leadSubject.data.tags.join(' · ')}</span>
+                    <span class="mono">{leadSubject.data.date} · 分卷阅读 →</span>
+                  </div>
+                </a>
+              )
+            }
+            <div class="feat-sub-row">
+              {
+                leadSeminar && (
+                  <a href={`/seminars/${leadSeminar.id}/`} class="feat-mini glass glass-hover reveal" style="--reveal-delay: 90ms">
+                    <div class="badge-row">
+                      <span class="doc-code mono">{leadSeminar.data.code} · 讨论班</span>
+                      <span class={`badge ${leadSeminar.data.status === 'ongoing' ? 'badge-wip' : 'badge-done'}`}>
+                        <i class="badge-dot" />{leadSeminar.data.status === 'ongoing' ? '进行中' : '已结课'}
+                      </span>
+                    </div>
+                    <h4>{leadSeminar.data.title}</h4>
+                    <div class="doc-foot">
+                      <span>{leadSeminar.data.sessions.length} 讲日程归档</span>
+                      <span class="mono">{leadSeminar.data.term}</span>
+                    </div>
+                  </a>
+                )
+              }
+              {
+                leadEssay && (
+                  <a href={`/essays/${leadEssay.id}/`} class="feat-mini glass glass-hover reveal" style="--reveal-delay: 180ms">
+                    <div class="badge-row">
+                      <span class="doc-code mono">个人随笔 · 理论专题</span>
+                      {leadEssay.data.isNew && <span class="badge badge-new">NEW!</span>}
+                    </div>
+                    <h4>{leadEssay.data.title}</h4>
+                    <div class="doc-foot">
+                      <span>{leadEssay.data.tags.slice(0, 3).join(' · ')}</span>
+                      <span class="mono">{leadEssay.data.date}</span>
+                    </div>
+                  </a>
+                )
+              }
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head">
+            <h2><span class="sec-roman">III.</span> 更新日志</h2>
+            <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">CHANGELOG</span>
+          </div>
+          <div class="ledger-panel glass reveal" style="--reveal-delay: 120ms">
+            <ul class="ledger-list">
+              {
+                logs.map((l) => (
+                  <li class="ledger-row">
+                    <span class="ledger-date mono">{l.data.date}</span>
+                    <span class="ledger-text">{l.data.text}</span>
+                    <span class={`badge badge-${l.data.status === 'new' ? 'new' : l.data.status}`}>
+                      {l.data.status === 'new' ? 'NEW!' : l.data.status === 'done' ? '已发布' : '整理中'}
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer" data-pagefind-ignore>
+      <span>打工战士之家（暂定名） · <span class="mono">analysis2077.github.io</span></span>
+      <span>
+        蔚蓝档案（ブルーアーカイブ）©Nexon Games / Yostar · 个人非商用资料归档 ·
+        <a href="/character/" style="color: var(--ink-muted); margin-left: 4px;" title="隐藏彩蛋：黑见芹香角色档案">✦ 看板娘档案</a>
+      </span>
+    </footer>
+  </div>
+
+  <!-- 移动端门户顶栏 + 玻璃抽屉 -->
+  <header class="m-portal-bar glass-strong" data-pagefind-ignore>
+    <button type="button" class="m-portal-menu-btn" id="m-drawer-toggle" aria-expanded="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <span id="m-drawer-label">展开馆藏导航</span>
+    </button>
+  </header>
+  <nav id="m-drawer" class="m-portal-drawer glass-strong" hidden data-pagefind-ignore aria-label="移动端折叠菜单">
+    <div class="m-portal-drawer-group">
+      <a href="/" class="portal-pill is-current">首页</a>
+      <a href="/about/" class="portal-pill">个人介绍</a>
+      <a href="/school-notes/" class="portal-pill">学校笔记</a>
+      <a href="/notes/" class="portal-pill">个人笔记</a>
+      <a href="/seminars/" class="portal-pill">讨论班</a>
+      <a href="/essays/" class="portal-pill">个人随笔</a>
+      <a href="/works/" class="portal-pill">作品与代码库</a>
+    </div>
+    <div class="m-portal-drawer-group" style="flex-direction: row; justify-content: center; flex-wrap: wrap;">
+      <a href="/search/" class="portal-pill portal-pill-sub mono">全站搜索</a>
+      <a href="https://github.com/" class="portal-pill portal-pill-sub mono">GitHub</a>
+      <a href="https://www.bilibili.com/" class="portal-pill portal-pill-sub mono">bilibili</a>
+    </div>
+  </nav>
+</Base>
+
+<style>
+  .home-page { padding: 0; background: transparent; }
+  .m-portal-bar {
+    display: none;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 60;
+  }
+  .m-portal-drawer {
+    position: fixed;
+    top: 54px;
+    left: 10px;
+    right: 10px;
+    z-index: 59;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--r-md);
+  }
+  .m-portal-drawer.open { display: flex; }
+  @media (max-width: 768px) {
+    .m-portal-bar { display: flex; }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const avatar = document.getElementById('portal-avatar');
+    const below = document.getElementById('home-below-fold');
+    if (avatar && !avatar.dataset.bound) {
+      avatar.dataset.bound = '1';
+      let flipping = false;
+
+      const flipToArchive = () => {
+        if (flipping || !below) return;
+        flipping = true;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          below.scrollIntoView({ behavior: 'auto', block: 'start' });
+          below.classList.add('is-revealed');
+          flipping = false;
+          return;
+        }
+        avatar.classList.add('is-flipping');
+        avatar.addEventListener(
+          'animationend',
+          () => {
+            avatar.classList.remove('is-flipping');
+            below.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => below.classList.add('is-revealed'), 250);
+            flipping = false;
+          },
+          { once: true },
+        );
+      };
+
+      avatar.addEventListener('click', flipToArchive);
+      avatar.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flipToArchive();
+        }
+      });
+    }
+
+    if (below) {
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const en of entries) {
+              if (en.isIntersecting) {
+                below.classList.add('is-revealed');
+                io.disconnect();
+              }
+            }
+          },
+          { threshold: 0.12 },
+        );
+        io.observe(below);
+      } else {
+        below.classList.add('is-revealed');
+      }
+    }
+
+    const toggle = document.getElementById('m-drawer-toggle');
+    const drawer = document.getElementById('m-drawer');
+    const label = document.getElementById('m-drawer-label');
+    if (toggle && !toggle.dataset.bound) {
+      toggle.dataset.bound = '1';
+      toggle.addEventListener('click', () => {
+        const open = drawer ? !drawer.hidden : false;
+        const next = !open;
+        if (drawer) {
+          drawer.hidden = !next;
+          drawer.classList.toggle('open', next);
+        }
+        toggle.setAttribute('aria-expanded', String(next));
+        if (label) label.textContent = next ? '收起导航菜单' : '展开馆藏导航';
+      });
+    }
+  });
+</script>

@@ -1,0 +1,670 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'home' | 'about' | 'school-notes' | 'notes' | 'seminars' | 'essays' | 'works' | 'character' | 'search' | 'none';
+  chrome?: boolean; // 是否渲染顶部玻璃导航（首页门户自带右上角极简控件，传 false）
+}
+
+const {
+  title,
+  description = '蔚蓝档案主题的个人数学档案馆：学校笔记、按学科编撰的个人笔记、讨论班、个人随笔与 LaTeX / Manim 代码库。',
+  active = 'none',
+  chrome = true,
+} = Astro.props;
+
+// 严格对齐 7 个一级栏目；角色档案保留为隐藏彩蛋，仅在个人介绍底部与页脚提供入口
+const links = [
+  { href: '/', label: '首页', key: 'home' },
+  { href: '/about/', label: '个人介绍', key: 'about' },
+  { href: '/school-notes/', label: '学校笔记', key: 'school-notes' },
+  { href: '/notes/', label: '个人笔记', key: 'notes' },
+  { href: '/seminars/', label: '讨论班', key: 'seminars' },
+  { href: '/essays/', label: '个人随笔', key: 'essays' },
+  { href: '/works/', label: '作品与代码', key: 'works' },
+];
+
+const COVERS = [
+  {
+    id: 'swing',
+    src: '/assets/memorial-swing.mp4',
+    poster: '/assets/memorial-swing-poster.jpg',
+    pos: '45% 24%',
+    label: '黄昏秋千',
+  },
+  {
+    id: 'newyear',
+    src: '/assets/memorial-newyear.mp4',
+    poster: '/assets/memorial-newyear-poster.jpg',
+    pos: '40% 24%',
+    label: '新春廊下',
+  },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/png" href="/assets/expr-uniform-smile.png" />
+    <title>{title}</title>
+    <ClientRouter />
+    <script is:inline>
+      // 首帧同步主题，避免深色模式闪烁
+      (() => {
+        const t = localStorage.getItem('theme') || 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body class={chrome ? 'is-subpage-body' : 'is-home-body'}>
+    <!-- 全站常驻动态 Live2D 舞台（transition:persist 保证切页滑屏时背景纹丝不动、视频无缝续播） -->
+    <div id="global-bg-stage" class="global-bg-stage" transition:persist="global-stage" aria-hidden="true" data-pagefind-ignore>
+      <div class="portal-bg-stage">
+        {
+          COVERS.map((c, i) => (
+            <video
+              class={`portal-bg-layer ${i === 0 ? 'is-active' : ''}`}
+              style={`object-position: ${c.pos}`}
+              muted
+              loop
+              playsinline
+              preload={i === 0 ? 'auto' : 'metadata'}
+              poster={c.poster}
+              data-cover-video
+              data-label={c.label}
+            >
+              <source src={c.src} type="video/mp4" />
+            </video>
+          ))
+        }
+      </div>
+      <div class="portal-aurora"></div>
+      <div class="portal-scrim"></div>
+      <canvas id="sky-canvas" class="portal-sky-canvas"></canvas>
+      <svg class="ba-blueprint-svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" fill="none">
+        <g class="ba-orbit-cw">
+          <circle cx="960" cy="140" r="190" stroke="var(--halo-stroke)" stroke-width="1" />
+          <line x1="740" y1="140" x2="1180" y2="140" stroke="var(--halo-stroke)" stroke-width="0.7" />
+          <line x1="960" y1="-50" x2="960" y2="330" stroke="var(--halo-stroke)" stroke-width="0.7" />
+        </g>
+        <g class="ba-orbit-ccw">
+          <circle cx="960" cy="140" r="136" stroke="var(--halo-stroke)" stroke-width="0.95" stroke-dasharray="5 7" />
+          <polygon points="960,96 998,162 922,162" stroke="var(--halo-stroke)" stroke-width="0.9" />
+        </g>
+        <ellipse class="ba-halo-breath" cx="220" cy="490" rx="160" ry="54" transform="rotate(-14 220 490)" stroke="var(--halo-stroke)" stroke-width="1" />
+      </svg>
+    </div>
+
+    {chrome && (
+      <header class="site-nav glass" transition:name="site-nav" data-pagefind-ignore>
+        <a href="/" class="site-logo">
+          <span class="site-logo-title">打工战士之家</span>
+          <span class="site-logo-sub">Abydos Math Archive</span>
+        </a>
+        <ul class="site-links">
+          {
+            links.map((l) => (
+              <li>
+                <a href={l.href} class={active === l.key ? 'is-current' : undefined}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="nav-actions">
+          <button type="button" class="icon-btn l2d-switch-btn" aria-label="切换纪念大厅背景场景" title="切换背景场景（黄昏秋千 ↔ 新春廊下）">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <button type="button" class="icon-btn theme-toggle" aria-label="切换深浅色" title="切换深浅色">
+            <svg class="ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" /></svg>
+            <svg class="ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          </button>
+          <a href="/search/" class="icon-btn" aria-label="全站搜索" title="全站搜索">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          </a>
+          <button type="button" class="icon-btn burger-btn" aria-label="打开菜单" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+        </div>
+      </header>
+    )}
+
+    {chrome && (
+      <nav class="mobile-drawer glass-strong" id="site-drawer" hidden data-pagefind-ignore aria-label="移动端导航">
+        <div class="m-portal-drawer-group">
+          <span class="mono drawer-label">MATH ARCHIVE · 7 大栏目</span>
+          {links.map((l) => (
+            <a href={l.href} class={`portal-pill ${active === l.key ? 'is-current' : ''}`}>{l.label}</a>
+          ))}
+        </div>
+        <div class="m-portal-drawer-group" style="flex-direction: row; justify-content: center; flex-wrap: wrap;">
+          <a href="/search/" class="portal-pill portal-pill-sub mono">全站搜索</a>
+          <a href="https://github.com/" class="portal-pill portal-pill-sub mono">GitHub</a>
+          <a href="https://www.bilibili.com/" class="portal-pill portal-pill-sub mono">bilibili</a>
+        </div>
+      </nav>
+    )}
+
+    <!-- 前景滑动舞台：切页时仅此层执行平板式左右滑动，背景 Live2D 绝对不动 -->
+    <div class="page-stage" transition:name="page-stage">
+      <main>
+        <slot />
+      </main>
+
+      {
+        chrome && (
+          <footer class="site-footer" data-pagefind-ignore>
+            <span>打工战士之家（暂定名） · <span class="mono">analysis2077.github.io</span></span>
+            <span>
+              蔚蓝档案（ブルーアーカイブ）©Nexon Games / Yostar · 个人非商用资料归档 ·
+              <a href="/character/" style="color: var(--ink-muted); margin-left: 4px;" title="隐藏彩蛋：黑见芹香角色档案">✦ 看板娘档案</a>
+            </span>
+          </footer>
+        )
+      }
+    </div>
+
+    <!-- 极克制右下角可折叠「芹香小助手挂件」（transition:persist 跨页常驻、默认安静不自动弹窗、移动端隐藏） -->
+    <aside
+      id="serika-companion"
+      class="serika-companion"
+      transition:persist="serika-companion"
+      data-pagefind-ignore
+      aria-label="黑见芹香小助手"
+    >
+      <div id="companion-bubble" class="companion-bubble glass-strong" role="status" aria-live="polite"></div>
+      <div class="companion-dock">
+        <div class="companion-tools glass-strong">
+          <button type="button" id="comp-top" class="companion-tool-btn" aria-label="回到顶部" title="回到顶部">↑</button>
+          <a id="comp-wander" href="/notes/" class="companion-tool-btn" aria-label="随手逛一篇馆藏" title="随手逛一篇馆藏">↻</a>
+          <a href="/character/" class="companion-tool-btn" aria-label="前往黑见芹香彩蛋档案" title="彩蛋 · 黑见芹香角色档案">✦</a>
+        </div>
+        <div class="companion-avatar-wrap">
+          <button type="button" id="comp-trigger" class="companion-trigger glass-strong" aria-label="轻戳芹香小助手" title="轻戳一下芹香">
+            <img id="comp-img" src="/assets/expr-uniform-smile.png" alt="黑见芹香小助手" />
+          </button>
+          <button type="button" id="comp-collapse" class="companion-collapse" aria-label="收起小助手" title="收起为光环圆点">−</button>
+        </div>
+      </div>
+      <button type="button" id="comp-expand" class="companion-orb glass-strong" aria-label="展开芹香小助手" title="展开芹香小助手">✦</button>
+    </aside>
+
+    <script>
+      // ---- 1. 平板滑屏方向判定（按 7 栏目顺序决定左右滑动方向）----
+      const ROUTE_ORDER: Record<string, number> = {
+        '': 0,
+        about: 1,
+        'school-notes': 2,
+        notes: 3,
+        seminars: 4,
+        essays: 5,
+        works: 6,
+        search: 7,
+        character: 8,
+      };
+
+      function routeRank(pathname: string): number {
+        const segs = pathname.replace(/^\/|\/$/g, '').split('/').filter(Boolean);
+        if (segs.length === 0) return 0;
+        const base = ROUTE_ORDER[segs[0]] ?? 9;
+        return segs.length > 1 ? base + 0.5 : base;
+      }
+
+      const w = window as any;
+      if (!w.__serikaTransitionBound) {
+        w.__serikaTransitionBound = true;
+
+        document.addEventListener('astro:before-preparation', (ev: any) => {
+          const fromPath = ev?.from?.pathname ?? location.pathname;
+          const toPath = ev?.to?.pathname ?? '/';
+          const fromRank = routeRank(fromPath);
+          const toRank = routeRank(toPath);
+          const dir = ev?.direction === 'back' || toRank < fromRank ? 'back' : 'forward';
+          document.documentElement.dataset.navDir = dir;
+        });
+
+        document.addEventListener('astro:after-swap', () => {
+          const t = localStorage.getItem('theme') ?? 'light';
+          document.documentElement.dataset.theme = t;
+        });
+      }
+
+      // ---- 2. 全站常驻 Live2D + 粒子 + 视差引擎（仅初始化一次，跨页持续运行）----
+      function ensureBgEngine() {
+        const stage = document.getElementById('global-bg-stage');
+        if (!stage) return null;
+        if (w.__serikaBgEngine && w.__serikaBgEngine.stage === stage) {
+          return w.__serikaBgEngine;
+        }
+
+        const videoLayers = [...stage.querySelectorAll<HTMLVideoElement>('video.portal-bg-layer')];
+        const skyCanvas = stage.querySelector<HTMLCanvasElement>('#sky-canvas');
+        const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const motionEnabled = !prefersReduced;
+
+        const VIDEO_DWELL = 22000;
+        const FADE_MS = 1600;
+        let current = 0;
+        let slideTimer: ReturnType<typeof setTimeout> | undefined;
+        const pauseTimers = new Map<HTMLVideoElement, ReturnType<typeof setTimeout>>();
+
+        function safePlay(v: HTMLVideoElement) {
+          const pending = pauseTimers.get(v);
+          if (pending) {
+            clearTimeout(pending);
+            pauseTimers.delete(v);
+          }
+          v.defaultMuted = true;
+          v.muted = true;
+          v.playsInline = true;
+          return v.play().catch(() => {});
+        }
+
+        function pauseAllVideos() {
+          for (const t of pauseTimers.values()) clearTimeout(t);
+          pauseTimers.clear();
+          videoLayers.forEach((v) => v.pause());
+        }
+
+        function syncLabels() {
+          const lbl = videoLayers[current]?.dataset.label ?? '黄昏秋千';
+          document.querySelectorAll<HTMLElement>('[data-l2d-label]').forEach((el) => {
+            el.textContent = lbl;
+          });
+        }
+
+        function scheduleSlide() {
+          clearTimeout(slideTimer);
+          if (!motionEnabled || document.hidden || videoLayers.length < 2) return;
+          slideTimer = setTimeout(() => setActive(current + 1), VIDEO_DWELL);
+        }
+
+        function setActive(i: number) {
+          if (!videoLayers.length) return;
+          const prev = current;
+          const next = ((i % videoLayers.length) + videoLayers.length) % videoLayers.length;
+          current = next;
+          videoLayers.forEach((v, k) => v.classList.toggle('is-active', k === current));
+          syncLabels();
+
+          const active = videoLayers[current];
+          if (motionEnabled && active) safePlay(active);
+          if (prev !== current && videoLayers[prev]) {
+            const prevVideo = videoLayers[prev];
+            const existing = pauseTimers.get(prevVideo);
+            if (existing) clearTimeout(existing);
+            pauseTimers.set(
+              prevVideo,
+              setTimeout(() => {
+                if (videoLayers[current] !== prevVideo) prevVideo.pause();
+                pauseTimers.delete(prevVideo);
+              }, FADE_MS),
+            );
+          }
+          if (motionEnabled) scheduleSlide();
+        }
+
+        // 阻尼视差 + 晴空光斑粒子
+        let targetX = 0;
+        let targetY = 0;
+        let curX = 0;
+        let curY = 0;
+        let mouseX = -9999;
+        let mouseY = -9999;
+        let rafId = 0;
+
+        const isCoarsePointer = matchMedia('(pointer: coarse)').matches;
+        if (!isCoarsePointer) {
+          window.addEventListener(
+            'pointermove',
+            (e) => {
+              if (!motionEnabled) return;
+              const nx = e.clientX / window.innerWidth - 0.5;
+              const ny = e.clientY / window.innerHeight - 0.5;
+              targetX = -nx * 14;
+              targetY = -ny * 10;
+              mouseX = e.clientX;
+              mouseY = e.clientY;
+            },
+            { passive: true },
+          );
+          window.addEventListener(
+            'pointerleave',
+            () => {
+              targetX = 0;
+              targetY = 0;
+              mouseX = -9999;
+              mouseY = -9999;
+            },
+            { passive: true },
+          );
+        }
+
+        function updateDepth() {
+          const isHome = location.pathname === '/' || location.pathname === '/index.html';
+          stage.classList.toggle('is-subpage', !isHome);
+          if (!isHome) {
+            // 子页默认柔和景深柔焦，衬托全站通透磨砂玻璃卡片
+            stage.style.setProperty('--scroll-blur', '6.5px');
+            stage.style.setProperty('--scroll-dim', '0.18');
+            return;
+          }
+          const ratio = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.72)));
+          stage.style.setProperty('--scroll-blur', `${(ratio * 7).toFixed(2)}px`);
+          stage.style.setProperty('--scroll-dim', (ratio * 0.16).toFixed(3));
+        }
+
+        window.addEventListener('scroll', updateDepth, { passive: true });
+
+        interface Mote {
+          x: number;
+          y: number;
+          r: number;
+          vy: number;
+          vx: number;
+          phase: number;
+          amp: number;
+          alpha: number;
+          kind: 'azure' | 'cyan' | 'pearl' | 'rose' | 'ring';
+          spin: number;
+        }
+
+        const ctx = skyCanvas?.getContext('2d') ?? null;
+        let width = 0;
+        let height = 0;
+        let motes: Mote[] = [];
+
+        function initCanvas() {
+          if (!skyCanvas || !ctx) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          skyCanvas.width = Math.floor(width * dpr);
+          skyCanvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const count = width < 768 ? 20 : 38;
+          motes = Array.from({ length: count }, (_, idx) => {
+            const isRing = idx < (width < 768 ? 2 : 4);
+            const roll = Math.random();
+            const kind: Mote['kind'] = isRing
+              ? 'ring'
+              : roll < 0.44
+                ? 'azure'
+                : roll < 0.76
+                  ? 'cyan'
+                  : roll < 0.93
+                    ? 'pearl'
+                    : 'rose';
+            return {
+              x: Math.random() * width,
+              y: Math.random() * height,
+              r: isRing ? 14 + Math.random() * 18 : 1.8 + Math.random() * 6,
+              vy: isRing ? -(0.07 + Math.random() * 0.11) : -(0.12 + Math.random() * 0.30),
+              vx: (Math.random() - 0.5) * 0.14,
+              phase: Math.random() * Math.PI * 2,
+              amp: isRing ? 0.16 : 0.22 + Math.random() * 0.4,
+              alpha: isRing ? 0.15 + Math.random() * 0.11 : 0.20 + Math.random() * 0.36,
+              kind,
+              spin: (Math.random() - 0.5) * 0.008,
+            };
+          });
+        }
+
+        function paletteFor(kind: Mote['kind'], isDark: boolean, a: number) {
+          if (kind === 'azure') return isDark ? `rgba(94, 196, 255, ${a})` : `rgba(18, 138, 250, ${a * 0.72})`;
+          if (kind === 'cyan')  return isDark ? `rgba(124, 232, 255, ${a})` : `rgba(38, 188, 236, ${a * 0.76})`;
+          if (kind === 'rose')  return isDark ? `rgba(250, 169, 200, ${a * 0.85})` : `rgba(232, 92, 148, ${a * 0.55})`;
+          if (kind === 'ring')  return isDark ? `rgba(128, 208, 255, ${a})` : `rgba(12, 99, 194, ${a * 0.78})`;
+          return isDark ? `rgba(238, 246, 255, ${a * 0.9})` : `rgba(255, 255, 255, ${a * 0.92})`;
+        }
+
+        let tick = 0;
+        function frame() {
+          if (!motionEnabled || document.hidden) {
+            rafId = 0;
+            return;
+          }
+          tick += 0.012;
+          curX += (targetX - curX) * 0.055;
+          curY += (targetY - curY) * 0.055;
+          stage.style.setProperty('--px', `${curX.toFixed(2)}px`);
+          stage.style.setProperty('--py', `${curY.toFixed(2)}px`);
+
+          if (ctx && width > 0 && height > 0) {
+            ctx.clearRect(0, 0, width, height);
+            const isDark = document.documentElement.dataset.theme === 'dark';
+
+            for (const m of motes) {
+              m.y += m.vy;
+              m.x += m.vx + Math.sin(tick + m.phase) * m.amp * 0.35;
+
+              const dx = m.x - mouseX;
+              const dy = m.y - mouseY;
+              const dist2 = dx * dx + dy * dy;
+              if (dist2 < 19600 && dist2 > 1) {
+                const dist = Math.sqrt(dist2);
+                const push = ((140 - dist) / 140) * 0.42;
+                m.x += (dx / dist) * push;
+                m.y += (dy / dist) * push;
+              }
+
+              if (m.y < -40) {
+                m.y = height + 36;
+                m.x = Math.random() * width;
+              }
+              if (m.x < -40) m.x = width + 36;
+              if (m.x > width + 40) m.x = -36;
+
+              const pulse = 0.72 + 0.28 * Math.sin(tick * 1.4 + m.phase);
+              const a = m.alpha * pulse;
+
+              if (m.kind === 'ring') {
+                ctx.save();
+                ctx.translate(m.x, m.y);
+                ctx.rotate(tick * 8 * m.spin + m.phase);
+                ctx.strokeStyle = paletteFor('ring', isDark, a);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, m.r, m.r * 0.44, -0.22, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(-4, 0);
+                ctx.lineTo(4, 0);
+                ctx.moveTo(0, -4);
+                ctx.lineTo(0, 4);
+                ctx.stroke();
+                ctx.restore();
+              } else {
+                const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 2.2);
+                grad.addColorStop(0, paletteFor(m.kind, isDark, a));
+                grad.addColorStop(0.55, paletteFor(m.kind, isDark, a * 0.35));
+                grad.addColorStop(1, paletteFor(m.kind, isDark, 0));
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.r * 2.2, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function startLoop() {
+          if (!motionEnabled || rafId) return;
+          rafId = requestAnimationFrame(frame);
+        }
+
+        initCanvas();
+        window.addEventListener('resize', initCanvas, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            clearTimeout(slideTimer);
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+            pauseAllVideos();
+          } else if (motionEnabled) {
+            if (videoLayers[current]) safePlay(videoLayers[current]);
+            scheduleSlide();
+            startLoop();
+          }
+        });
+
+        if (motionEnabled) {
+          if (videoLayers[current]) safePlay(videoLayers[current]);
+          scheduleSlide();
+          startLoop();
+        }
+
+        const engine = {
+          stage,
+          nextScene: () => setActive(current + 1),
+          syncLabels,
+          updateDepth,
+        };
+        w.__serikaBgEngine = engine;
+        return engine;
+      }
+
+      // ---- 3. 每次页面加载 / 平板滑屏切页完成后绑定当前页通用控件 ----
+      document.addEventListener('astro:page-load', () => {
+        const root = document.documentElement;
+        root.dataset.theme = localStorage.getItem('theme') ?? 'light';
+
+        const engine = ensureBgEngine();
+        engine?.updateDepth();
+        engine?.syncLabels();
+
+        // 深浅色切换
+        document.querySelectorAll<HTMLButtonElement>('.theme-toggle').forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = next;
+            localStorage.setItem('theme', next);
+          });
+        });
+
+        // 背景场景切换（黄昏秋千 ↔ 新春廊下）
+        document.querySelectorAll<HTMLButtonElement>('.l2d-switch-btn').forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            engine?.nextScene();
+          });
+        });
+
+        // 移动端抽屉菜单
+        const burger = document.querySelector<HTMLButtonElement>('.burger-btn');
+        const drawer = document.getElementById('site-drawer');
+        if (burger && !burger.dataset.bound) {
+          burger.dataset.bound = '1';
+          burger.addEventListener('click', () => {
+            const open = drawer?.classList.toggle('open') ?? false;
+            if (drawer) drawer.hidden = !open;
+            burger.setAttribute('aria-expanded', String(open));
+          });
+        }
+
+        // 右下角「芹香小助手」挂件（跨页持久化，仅初始化一次）
+        const comp = document.getElementById('serika-companion');
+        if (comp && !comp.dataset.bound) {
+          comp.dataset.bound = '1';
+          const trigger = document.getElementById('comp-trigger');
+          const img = document.getElementById('comp-img') as HTMLImageElement | null;
+          const bubble = document.getElementById('companion-bubble');
+          const collapseBtn = document.getElementById('comp-collapse');
+          const expandBtn = document.getElementById('comp-expand');
+          const topBtn = document.getElementById('comp-top');
+          const wanderLink = document.getElementById('comp-wander') as HTMLAnchorElement | null;
+
+          const exprPool = [
+            '/assets/expr-uniform-smile.png',
+            '/assets/expr-uniform-beam.png',
+            '/assets/expr-uniform-curious.png',
+            '/assets/expr-shibaseki-smile.png',
+          ];
+          const linePool = [
+            '「欢迎回来，老师。今天的证明也一步步慢慢推吧。」',
+            '「推导卡壳的话，先休息两分钟喝口水再看哦。」',
+            '「这页定理挺长的……需要的话，我陪你一起核对。」',
+            '「……才、才不是特意蹲在角落等你翻笔记呢！」',
+            '「太勉强自己也不好哦？有需要我也可以帮忙整理目录。」',
+            '「测度论的反例好绕……不过一步步拆开就没问题！」',
+            '「点旁边的 ✦，可以偷偷溜进我的彩蛋角色档案哦。」',
+          ];
+          const wanderRoutes = [
+            '/notes/mathematical-analysis/',
+            '/notes/ordinary-differential-equations/',
+            '/notes/complex-analysis/',
+            '/notes/basic-partial-differential-equations/',
+            '/notes/measure-and-integral/',
+            '/notes/functional-analysis/',
+            '/seminars/sem-sobolev-elliptic/',
+            '/essays/history-lebesgue-borel/',
+            '/essays/expository-weak-derivative/',
+            '/essays/theory-lax-milgram-energy/',
+            '/works/',
+          ];
+
+          let lineIdx = 0;
+          let exprIdx = 0;
+          let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+          function setCollapsed(collapsed: boolean) {
+            comp.classList.toggle('is-collapsed', collapsed);
+            localStorage.setItem('serika-companion-collapsed', collapsed ? '1' : '0');
+          }
+
+          if (localStorage.getItem('serika-companion-collapsed') === '1') {
+            comp.classList.add('is-collapsed');
+          }
+
+          function pickWanderTarget() {
+            if (!wanderLink) return;
+            const choices = wanderRoutes.filter((r) => r !== location.pathname);
+            wanderLink.href = choices[Math.floor(Math.random() * choices.length)] ?? '/notes/';
+          }
+          pickWanderTarget();
+
+          trigger?.addEventListener('click', () => {
+            exprIdx = (exprIdx + 1) % exprPool.length;
+            if (img) img.src = exprPool[exprIdx];
+            if (bubble) {
+              bubble.textContent = linePool[lineIdx % linePool.length];
+              lineIdx++;
+              bubble.classList.add('is-visible');
+              comp.classList.add('is-awake');
+              clearTimeout(hideTimer);
+              hideTimer = setTimeout(() => {
+                bubble.classList.remove('is-visible');
+                comp.classList.remove('is-awake');
+              }, 3200);
+            }
+          });
+
+          collapseBtn?.addEventListener('click', () => setCollapsed(true));
+          expandBtn?.addEventListener('click', () => setCollapsed(false));
+          topBtn?.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          wanderLink?.addEventListener('click', () => {
+            setTimeout(pickWanderTarget, 80);
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const items = await getCollection('essays');
+  return items.map((essay) => ({
+    params: { slug: essay.id },
+    props: { essay },
+  }));
+}
+
+const { essay } = Astro.props;
+const { Content, headings } = await render(essay);
+const allEssays = (await getCollection('essays')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const categoryLabels: Record<string, string> = {
+  history: '① 数学史与人物',
+  expository: '② 概念科普',
+  theory: '③ 理论专题',
+};
+const catLabel = categoryLabels[essay.data.category];
+---
+
+<Base title={`${essay.data.title} · 个人随笔 · 打工战士之家`} active="essays">
+  <div class="p3-inner">
+    <aside class="p3-rail">
+      <div class="rail-box glass">
+        <div class="rail-title mono">ESSAY FOLIO · 随笔档案</div>
+        <dl class="meta-kv">
+          <dt>所属板块</dt><dd>{catLabel}</dd>
+          <dt>发布日期</dt><dd class="mono">{essay.data.date}</dd>
+          <dt>预计阅读</dt><dd class="mono">{essay.data.readTime}</dd>
+          <dt>关键词</dt><dd>{essay.data.tags.join(' · ')}</dd>
+        </dl>
+      </div>
+
+      {
+        headings.length > 0 && (
+          <div class="rail-box glass-strong">
+            <div class="rail-title mono">OUTLINE · 文章小节</div>
+            <ul class="anchor-links">
+              {headings
+                .filter((h) => h.depth <= 3)
+                .map((h, i) => (
+                  <li>
+                    <a href={`#${h.slug}`}>
+                      <span>{h.text}</span>
+                      <span class="mono">§{i + 1}</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <div class="rail-box glass">
+        <div class="rail-title mono">MORE ESSAYS · 全部随笔</div>
+        <ul class="anchor-links">
+          {allEssays.map((other) => (
+            <li>
+              <a
+                href={`/essays/${other.id}/`}
+                style={other.id === essay.id ? 'color: var(--accent-blue); font-weight: 600;' : undefined}
+              >
+                <span>{other.data.title}</span>
+              </a>
+            </li>
+          ))}
+          <li><a href="/essays/"><span>返回随笔目录</span><span class="mono">←</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="p3-main">
+      <header class="p3-header glass-hero">
+        <img class="p3-header-bg" src="/assets/scene-twilight-147986337.jpg" alt="" aria-hidden="true" />
+        <div class="p3-header-body">
+          <div class="breadcrumb">
+            <a href="/">首页</a><span>/</span>
+            <a href="/essays/">个人随笔</a><span>/</span>
+            <a href={`/essays/?category=${essay.data.category}`}>{catLabel}</a>
+          </div>
+          <div class="badge-row" style="margin-top: 8px;">
+            <span class="badge badge-pdf">{catLabel}</span>
+            <span class="badge mono">{essay.data.date}</span>
+            <span class="badge mono">约 {essay.data.readTime}</span>
+          </div>
+          <h1>{essay.data.title}</h1>
+          {essay.data.subtitle && <p class="italic" style="font-size: 0.9rem; color: var(--ink-muted); margin-top: -2px;">{essay.data.subtitle}</p>}
+          <p class="p3-lead">{essay.data.summary}</p>
+        </div>
+      </header>
+
+      <article class="prose-article glass">
+        <Content />
+      </article>
+    </div>
+  </div>
+</Base>

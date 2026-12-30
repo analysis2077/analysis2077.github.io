@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const all = (await getCollection('works')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const latexList = all.filter((w) => w.data.kind === 'latex');
+const manimList = all.filter((w) => w.data.kind === 'manim');
+---
+
+<Base title="作品与代码库 · 打工战士之家" active="works">
+  <div class="p2-inner">
+    <header class="subpage-hero">
+      <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <span style="color: var(--ink-primary);">作品与代码库</span>
+      </div>
+      <h1>作品与代码库</h1>
+      <p>
+        沉淀自用的数学工具与开源代码，分为两大板块：<strong>① LaTeX 模板</strong>（书籍讲义 / 讨论班 Beamer）与 <strong>② Manim 可视化代码</strong>（动力系统与复分析动画源码）。
+      </p>
+    </header>
+
+    <div class="section-tabs glass-strong" data-pagefind-ignore>
+      <div class="tab-group" role="tablist" aria-label="作品分类切换">
+        <button type="button" class="tab-pill is-active" data-work-tab="all">
+          全部作品 <span class="tab-count">{all.length}</span>
+        </button>
+        <button type="button" class="tab-pill" data-work-tab="latex">
+          ① LaTeX 模板 <span class="tab-count">{latexList.length}</span>
+        </button>
+        <button type="button" class="tab-pill" data-work-tab="manim">
+          ② Manim 可视化代码 <span class="tab-count">{manimList.length}</span>
+        </button>
+      </div>
+      <span class="result-count mono" id="wk-count">共 {all.length} 项开源作品</span>
+    </div>
+
+    <div class="works-grid" id="wk-grid">
+      {
+        all.map((w, idx) => (
+          <article class="work-card glass" data-kind={w.data.kind}>
+            <div class="work-cover">
+              <img src={w.data.cover} alt={w.data.title} loading="lazy" />
+              <div class="work-cover-scrim" />
+              <span class="badge badge-pdf work-kind-badge">
+                {w.data.kind === 'latex' ? '① LaTeX 模板' : '② Manim 可视化'} · {w.data.version}
+              </span>
+            </div>
+
+            <div class="work-body">
+              <div class="badge-row">
+                <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">{w.data.date}</span>
+                {w.data.tags.map((t) => <span class="badge">{t}</span>)}
+              </div>
+              <h3>{w.data.title}</h3>
+              <p class="doc-excerpt">{w.data.summary}</p>
+
+              {w.data.highlights.length > 0 && (
+                <ul class="work-highlights">
+                  {w.data.highlights.map((h) => <li>{h}</li>)}
+                </ul>
+              )}
+
+              {w.data.snippet && (
+                <details class="code-disclosure" data-pagefind-ignore>
+                  <summary>
+                    <span class="mono">展开核心代码片段（{w.data.snippetLang}） ▾</span>
+                    <button
+                      type="button"
+                      class="btn btn-glass btn-sm copy-snippet-btn"
+                      data-snippet-id={`snip-${idx}`}
+                      style="padding: 3px 9px; font-size: 0.72rem;"
+                    >
+                      复制代码
+                    </button>
+                  </summary>
+                  <pre class="code-box" id={`snip-${idx}`}>{w.data.snippet}</pre>
+                </details>
+              )}
+
+              <div class="volume-actions" style="margin-top: auto;" data-pagefind-ignore>
+                <a class="btn btn-primary btn-sm" href={w.data.repoUrl} target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+                {w.data.demoUrl && (
+                  <a class="btn btn-glass btn-sm" href={w.data.demoUrl} target="_blank" rel="noopener">{w.data.demoLabel}</a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<script>
+  // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
+  document.addEventListener('astro:page-load', () => {
+    const __guard = document.getElementById('wk-grid');
+    if (!__guard || __guard.dataset.pageInit) return;
+    __guard.dataset.pageInit = '1';
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-work-tab]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('#wk-grid .work-card')];
+    const countEl = document.getElementById('wk-count')!;
+
+    function apply(kind: string) {
+      tabs.forEach((x) => x.classList.toggle('is-active', x.dataset.workTab === kind));
+      let shown = 0;
+      cards.forEach((c) => {
+        const ok = kind === 'all' || c.dataset.kind === kind;
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      countEl.textContent = `显示 ${shown} / ${cards.length} 项`;
+    }
+
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => apply(t.dataset.workTab ?? 'all')),
+    );
+
+    document.querySelectorAll<HTMLButtonElement>('.copy-snippet-btn').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const el = document.getElementById(btn.dataset.snippetId ?? '');
+        if (!el) return;
+        try {
+          await navigator.clipboard.writeText(el.textContent ?? '');
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => (btn.textContent = '复制代码'), 1500);
+        } catch {}
+      });
+    });
+
+    const kindParam = new URLSearchParams(location.search).get('kind');
+    if (kindParam === 'latex' || kindParam === 'manim') apply(kindParam);
+  });
+</script>

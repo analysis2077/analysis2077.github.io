@@ -1,0 +1,138 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const all = (await getCollection('essays')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const categoryMeta: Record<string, { num: string; label: string; en: string }> = {
+  history: { num: '①', label: '数学史与人物', en: 'History & Mathematicians' },
+  expository: { num: '②', label: '概念科普', en: 'Expository Notes' },
+  theory: { num: '③', label: '理论专题', en: 'Theoretical Essays' },
+};
+---
+
+<Base title="个人随笔 · 打工战士之家" active="essays">
+  <div class="p2-inner">
+    <header class="subpage-hero">
+      <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span>
+        <span style="color: var(--ink-primary);">个人随笔</span>
+      </div>
+      <h1>个人随笔</h1>
+      <p>
+        分为三个板块：<strong>① 数学史与人物</strong>、<strong>② 概念科普</strong>、<strong>③ 理论专题</strong>。不局限于课程大纲，记录推导背后的直觉、历史脉络与思想火花。
+      </p>
+    </header>
+
+    <div class="section-tabs glass-strong" data-pagefind-ignore>
+      <div class="tab-group" role="tablist" aria-label="随笔板块切换">
+        <button type="button" class="tab-pill is-active" data-cat-tab="all">
+          全部随笔 <span class="tab-count">{all.length}</span>
+        </button>
+        {
+          Object.entries(categoryMeta).map(([key, meta]) => (
+            <button type="button" class="tab-pill" data-cat-tab={key}>
+              {meta.num} {meta.label} <span class="tab-count">{all.filter((e) => e.data.category === key).length}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="tab-group">
+        <input
+          type="search"
+          id="es-kw"
+          class="field-input"
+          style="min-width: 210px;"
+          placeholder="检索随笔标题或关键词…"
+          aria-label="检索随笔"
+        />
+      </div>
+    </div>
+
+    <div class="essay-grid" id="es-grid">
+      {
+        all.map((e) => {
+          const meta = categoryMeta[e.data.category];
+          return (
+            <a
+              href={`/essays/${e.id}/`}
+              class="essay-card glass glass-hover"
+              data-category={e.data.category}
+              data-search={`${e.data.title} ${e.data.subtitle} ${e.data.tags.join(' ')} ${e.data.summary} ${meta.label}`}
+            >
+              <div class="doc-card-head">
+                <span class="badge badge-pdf">{meta.num} {meta.label}</span>
+                <div class="badge-row">
+                  {e.data.isNew && <span class="badge badge-new">NEW!</span>}
+                  <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">{e.data.readTime}</span>
+                </div>
+              </div>
+              <h3>{e.data.title}</h3>
+              {e.data.subtitle && <div class="essay-subtitle">{e.data.subtitle}</div>}
+              <p class="doc-excerpt">{e.data.summary}</p>
+              <div class="doc-foot">
+                <span>{e.data.tags.join(' · ')}</span>
+                <span class="mono">{e.data.date}</span>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <div class="empty-state-center glass" id="es-empty" hidden>
+      <img src="/assets/expr-uniform-curious.png" alt="黑见芹香好奇表情" />
+      <h3>没有找到匹配的随笔</h3>
+      <p style="font-size: 0.86rem; color: var(--ink-secondary);">「这个主题还在构思草稿里呢，先看看其他板块的随笔吧。」</p>
+      <button type="button" class="btn btn-primary btn-sm" id="es-reset">查看全部随笔</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
+  document.addEventListener('astro:page-load', () => {
+    const __guard = document.getElementById('es-kw');
+    if (!__guard || __guard.dataset.pageInit) return;
+    __guard.dataset.pageInit = '1';
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-cat-tab]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('#es-grid .essay-card')];
+    const kw = document.getElementById('es-kw') as HTMLInputElement;
+    const emptyEl = document.getElementById('es-empty')!;
+    let activeCat = 'all';
+
+    function apply() {
+      const q = kw.value.trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((c) => {
+        const okCat = activeCat === 'all' || c.dataset.category === activeCat;
+        const okKw = !q || (c.dataset.search ?? '').toLowerCase().includes(q);
+        const show = okCat && okKw;
+        c.style.display = show ? '' : 'none';
+        if (show) shown++;
+      });
+      emptyEl.hidden = shown !== 0;
+    }
+
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        activeCat = t.dataset.catTab ?? 'all';
+        tabs.forEach((x) => x.classList.toggle('is-active', x === t));
+        apply();
+      }),
+    );
+    kw?.addEventListener('input', apply);
+    document.getElementById('es-reset')?.addEventListener('click', () => {
+      activeCat = 'all';
+      kw.value = '';
+      tabs.forEach((x) => x.classList.toggle('is-active', x.dataset.catTab === 'all'));
+      apply();
+    });
+
+    const catParam = new URLSearchParams(location.search).get('category');
+    if (catParam && ['history', 'expository', 'theory'].includes(catParam)) {
+      activeCat = catParam;
+      tabs.forEach((x) => x.classList.toggle('is-active', x.dataset.catTab === catParam));
+    }
+    apply();
+  });
+</script>

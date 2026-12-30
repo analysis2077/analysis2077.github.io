@@ -1,0 +1,191 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const subjects = await getCollection('personalNotes');
+  return subjects.map((subject) => ({
+    params: { slug: subject.id },
+    props: { subject },
+  }));
+}
+
+const { subject } = Astro.props;
+const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title={`${subject.data.title} (${subject.data.abbr}) · 个人笔记 · 打工战士之家`} active="notes">
+  <div class="p3-inner">
+    <aside class="p3-rail">
+      <div class="rail-box glass">
+        <div class="rail-title mono">MONOGRAPH · 学科卷宗</div>
+        <dl class="meta-kv">
+          <dt>学科简称</dt><dd class="mono">{subject.data.abbr}</dd>
+          <dt>所属分支</dt><dd>{subject.data.branch}</dd>
+          <dt>当前版本</dt><dd class="mono">{subject.data.version}</dd>
+          <dt>分册数量</dt><dd class="mono">{subject.data.volumes.length} 卷</dd>
+          <dt>累计篇幅</dt><dd class="mono">{subject.data.totalPages} 页</dd>
+          {subject.data.plannedPages && <><dt>预计总长</dt><dd class="mono">{subject.data.plannedPages}</dd></>}
+          <dt>最近修订</dt><dd class="mono">{subject.data.date}</dd>
+        </dl>
+      </div>
+
+      <div class="rail-box glass-strong">
+        <div class="rail-title mono">VOLUMES · 分卷跳转</div>
+        <ul class="anchor-links">
+          {subject.data.volumes.map((v, idx) => (
+            <li>
+              <a href={`#vol-${idx + 1}`}>
+                <span>{v.vol} · {v.title}</span>
+                <span class="mono">{v.pages}p</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rail-box glass">
+        <div class="rail-title mono">ALL SUBJECTS · 切换学科</div>
+        <ul class="anchor-links">
+          {allSubjects.map((other) => (
+            <li>
+              <a
+                href={`/notes/${other.id}/`}
+                style={other.id === subject.id ? 'color: var(--accent-blue); font-weight: 600;' : undefined}
+              >
+                <span>{other.data.title}</span>
+                <span class="mono">{other.data.abbr}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+
+    <div class="p3-main">
+      <header class="p3-header glass-hero">
+        <img class="p3-header-bg" src={subject.data.cover} alt="" aria-hidden="true" />
+        <div class="p3-header-body">
+          <div class="breadcrumb">
+            <a href="/">首页</a><span>/</span>
+            <a href="/notes/">个人笔记</a><span>/</span>
+            <span class="mono" style="color: var(--ink-primary);">{subject.data.abbr}</span>
+          </div>
+          <div class="badge-row" style="margin-top: 8px;">
+            <span class="badge badge-pdf">{subject.data.abbr} · {subject.data.totalPages} 页</span>
+            <span class={`badge badge-${subject.data.status}`}>
+              <i class="badge-dot" />{subject.data.status === 'done' ? '主体完稿' : '持续增补'}
+            </span>
+            <span class="badge mono">{subject.data.version}</span>
+            <span style="font-size: 0.76rem; color: var(--ink-muted);">{subject.data.tags.join(' · ')}</span>
+          </div>
+          <h1>{subject.data.title}</h1>
+          <p class="italic" style="font-size: 0.88rem; color: var(--ink-muted); margin-top: -2px;">{subject.data.enTitle}</p>
+          <p class="p3-lead">{subject.data.lead || subject.data.summary}</p>
+        </div>
+      </header>
+
+      <!-- 完整合订本工具条（支持 GitHub Releases / R2 直链，不拖慢首屏） -->
+      <div class="pdf-toolbar glass-strong" data-pagefind-ignore>
+        <div class="pdf-toolbar-info">
+          <span class="mono" style="color: var(--accent-blue); font-weight: 600;">完整合订本 · {subject.data.totalPages} 页</span>
+          <span>·</span>
+          <span class="mono">{subject.data.fullSize}</span>
+          <span>·</span>
+          <span>长卷建议优先按下方分卷秒开</span>
+        </div>
+        <div class="pdf-toolbar-actions">
+          <a class="btn btn-primary btn-sm" href={subject.data.fullPdf} target="_blank" rel="noopener">新标签打开合订本</a>
+          <a class="btn btn-glass btn-sm" href={subject.data.fullPdf} download>下载合订本 PDF</a>
+        </div>
+      </div>
+
+      <!-- 分卷卡片列表（每卷独立按需加载预览，应对单科 1000+ 页体量） -->
+      <section class="volume-stack">
+        {
+          subject.data.volumes.map((v, idx) => (
+            <article id={`vol-${idx + 1}`} class="volume-card glass">
+              <div class="volume-head">
+                <div>
+                  <div class="badge-row" style="margin-bottom: 6px;">
+                    <span class="doc-code mono">{v.vol} · {v.chapters}</span>
+                    <span class={`badge badge-${v.status}`}>
+                      <i class="badge-dot" />{v.status === 'done' ? '已发布' : '整理中'}
+                    </span>
+                    <span class="badge badge-pdf">PDF · {v.pages} 页</span>
+                    <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">{v.size}</span>
+                  </div>
+                  <h2 class="volume-title">{v.title}</h2>
+                </div>
+              </div>
+
+              {v.desc && <p style="font-size: 0.86rem; color: var(--ink-secondary); line-height: 1.72;">{v.desc}</p>}
+
+              {v.highlightThm && (
+                <div class="math-theorem">
+                  <span>{v.highlightThm}</span>
+                  {v.formula && <span class="math-formula">{v.formula}</span>}
+                  <span class="math-qed" aria-hidden="true">∎</span>
+                  <div style="clear: both;" />
+                </div>
+              )}
+
+              <div class="volume-actions" data-pagefind-ignore>
+                <a class="btn btn-primary btn-sm" href={v.pdf} target="_blank" rel="noopener">新标签阅读本卷</a>
+                <a class="btn btn-glass btn-sm" href={v.pdf} download>下载本卷 PDF</a>
+                <button
+                  type="button"
+                  class="btn btn-glass btn-sm vol-embed-btn"
+                  data-pdf-url={v.pdf}
+                  data-target={`vol-embed-${idx + 1}`}
+                >
+                  页内按需预览
+                </button>
+              </div>
+              <div id={`vol-embed-${idx + 1}`} class="pdf-embed-wrap" hidden data-pagefind-ignore />
+            </article>
+          ))
+        }
+      </section>
+
+      {
+        subject.data.references.length > 0 && (
+          <article class="manuscript-section glass">
+            <h2>
+              <span>核心参考书目</span>
+              <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">REFERENCES</span>
+            </h2>
+            <ul style="margin-left: 20px; font-size: 0.86rem; color: var(--ink-secondary); line-height: 1.85;">
+              {subject.data.references.map((r) => <li>{r}</li>)}
+            </ul>
+          </article>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<script>
+  // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
+  document.addEventListener('astro:page-load', () => {
+    const __guard = document.getElementById('vol-1');
+    if (!__guard || __guard.dataset.pageInit) return;
+    __guard.dataset.pageInit = '1';
+    document.querySelectorAll<HTMLButtonElement>('.vol-embed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target ?? '';
+        const url = btn.dataset.pdfUrl ?? '';
+        const wrap = document.getElementById(targetId);
+        if (!wrap || !url) return;
+        const willOpen = wrap.hidden;
+        wrap.hidden = !willOpen;
+        btn.textContent = willOpen ? '收起页内预览' : '页内按需预览';
+        if (willOpen) {
+          wrap.innerHTML = `<iframe class="pdf-embed-frame" src="${url}" title="分卷 PDF 预览"></iframe>`;
+        } else {
+          wrap.innerHTML = '';
+        }
+      });
+    });
+  });
+</script>
