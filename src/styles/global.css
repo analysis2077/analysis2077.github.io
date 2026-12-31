@@ -1521,6 +1521,65 @@ html.is-motion-paused .portal-sky-canvas {
   color: var(--ink-muted);
   line-height: 1.5;
 }
+.combined-edition-toc {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+.combined-edition-toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.combined-edition-toc-head .mono:first-child {
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+.combined-edition-toc ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0 18px;
+}
+.combined-edition-toc li {
+  min-width: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.combined-edition-toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 2px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+.combined-edition-toc a:hover {
+  color: var(--accent-blue);
+}
+.combined-edition-toc-abbr {
+  flex-shrink: 0;
+  color: var(--accent-blue);
+  font-size: 0.68rem;
+}
+.combined-edition-toc-title {
+  min-width: 0;
+}
+.combined-edition-toc-pages {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
 
 /* 个人笔记：学科主题大卡片网格（适配 7 -> 15 科扩展） */
 .subject-grid {

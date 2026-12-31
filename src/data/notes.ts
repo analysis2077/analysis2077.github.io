@@ -8,6 +8,8 @@ export const COMBINED_NOTES = {
   pages: 4102,
   standalonePages: 4080,
   volumes: 7,
+  chapters: 72,
+  sections: 416,
   version: 'v1.3.0',
   date: '2026-12-28',
   banner: '/assets/notes/unfinished-way-banner.jpg',

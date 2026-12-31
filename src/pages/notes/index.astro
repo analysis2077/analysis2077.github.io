@@ -47,6 +47,25 @@ const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0)
           <a class="btn btn-glass btn-sm" href={COMBINED_NOTES.pdf} download>下载合订本</a>
           <a class="btn btn-glass btn-sm" href={COMBINED_NOTES.source} target="_blank" rel="noopener">LaTeX 源码</a>
         </div>
+
+        <div class="combined-edition-toc" aria-label="七卷内容">
+          <div class="combined-edition-toc-head">
+            <span class="mono">CONTENTS · 七卷内容</span>
+            <span class="mono">{COMBINED_NOTES.chapters} 章 · {COMBINED_NOTES.sections} 节</span>
+          </div>
+          <ul>
+            {subjects.map((s) => (
+              <li>
+                <a href={`/notes/${s.id}/`}>
+                  <span class="combined-edition-toc-abbr mono">{s.data.abbr}</span>
+                  <span class="combined-edition-toc-title">{s.data.title}</span>
+                  <span class="combined-edition-toc-pages mono">{s.data.totalPages.toLocaleString()} 页</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <p class="combined-edition-note">合订本 PDF 由 GitHub Releases 托管，点击后在新标签页打开或下载。</p>
       </div>
     </section>
