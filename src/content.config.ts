@@ -17,8 +17,20 @@ const personalNotes = defineCollection({
     tags: z.array(z.string()).default([]),
     summary: z.string(),
     lead: z.string().default(''),
+    overview: z.array(z.string()).default([]), // 本册简介段落（详情页正文）
+    readingRoute: z.array(z.string()).default([]), // 阅读路线（详情页列表）
     cover: z.string().default('/assets/scene-bluesky-117592618.jpg'),
     coverPosition: z.string().default('center 28%'), // 封面裁切焦点（CSS object-position），按人物脸部逐册调整
+    bookCover: z.string().default(''), // 完整书封面（由 PDF 第一页渲染）
+    sourceUrl: z.string().default(''), // 本册 LaTeX 源码目录
+    stats: z
+      .array(
+        z.object({
+          label: z.string(),
+          value: z.number(),
+        }),
+      )
+      .default([]), // 内容统计（按原书 LaTeX 环境计数）
     fullPdf: z.string().default('/assets/pdf/placeholder.pdf'), // 完整 PDF 直链（可填 GitHub Releases / R2；多卷时为合订本）
     fullSize: z.string().default('—'),
     version: z.string().default('v1.0'),
@@ -36,6 +48,17 @@ const personalNotes = defineCollection({
           desc: z.string().default(''),
           highlightThm: z.string().default(''),
           formula: z.string().default(''),
+          chapterList: z
+            .array(
+              z.object({
+                no: z.string().default(''), // 章号；无编号章节留空
+                title: z.string(), // 原书英文标题
+                zhTitle: z.string().default(''), // 中文译名
+                sections: z.number().default(0),
+                startPage: z.number().nullable().default(null), // 书内印刷起始页
+              }),
+            )
+            .default([]),
         }),
       )
       .default([]),
