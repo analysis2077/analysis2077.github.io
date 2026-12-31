@@ -27,23 +27,6 @@ fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-not
 fullSize: "11.1 MB"
 version: v1
 featured: false
-stats:
-  - label: "定义"
-    value: 59
-  - label: "定理类"
-    value: 219
-  - label: "证明"
-    value: 197
-  - label: "证明思路"
-    value: 99
-  - label: "例"
-    value: 29
-  - label: "习题"
-    value: 174
-  - label: "问题"
-    value: 45
-  - label: "解答"
-    value: 112
 volumes:
   - vol: 全一册
     title: 泛函分析

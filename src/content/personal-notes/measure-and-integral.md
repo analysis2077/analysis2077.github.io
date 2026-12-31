@@ -27,19 +27,6 @@ fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-not
 fullSize: "3.8 MB"
 version: v1
 featured: false
-stats:
-  - label: "定义"
-    value: 76
-  - label: "定理类"
-    value: 200
-  - label: "证明"
-    value: 188
-  - label: "证明思路"
-    value: 14
-  - label: "例"
-    value: 8
-  - label: "习题"
-    value: 89
 volumes:
   - vol: 全一册
     title: 测度与积分

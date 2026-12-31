@@ -23,14 +23,6 @@ const personalNotes = defineCollection({
     coverPosition: z.string().default('center 28%'), // 封面裁切焦点（CSS object-position），按人物脸部逐册调整
     bookCover: z.string().default(''), // 完整书封面（由 PDF 第一页渲染）
     sourceUrl: z.string().default(''), // 本册 LaTeX 源码目录
-    stats: z
-      .array(
-        z.object({
-          label: z.string(),
-          value: z.number(),
-        }),
-      )
-      .default([]), // 内容统计（按原书 LaTeX 环境计数）
     fullPdf: z.string().default('/assets/pdf/placeholder.pdf'), // 完整 PDF 直链（可填 GitHub Releases / R2；多卷时为合订本）
     fullSize: z.string().default('—'),
     version: z.string().default('v1.0'),

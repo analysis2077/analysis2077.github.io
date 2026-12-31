@@ -23,7 +23,6 @@ const seriesTotal = romanOf(allSubjects.length);
 const volume = subject.data.volumes[0];
 const chapterList = volume?.chapterList ?? [];
 const numberedChapters = chapterList.filter((ch) => ch.no).length;
-const totalSections = chapterList.reduce((sum, ch) => sum + ch.sections, 0);
 const repoRoot = COMBINED_NOTES.source;
 ---
 
@@ -66,11 +65,10 @@ const repoRoot = COMBINED_NOTES.source;
         <ul class="anchor-links">
           <li><a href="#vol-1"><span>本册 PDF</span><span class="mono">01</span></a></li>
           <li><a href="#overview"><span>本册简介</span><span class="mono">02</span></a></li>
-          <li><a href="#stats"><span>内容统计</span><span class="mono">03</span></a></li>
-          <li><a href="#chapters"><span>章节目录</span><span class="mono">04</span></a></li>
-          <li><a href="#reading-route"><span>阅读路线</span><span class="mono">05</span></a></li>
-          <li><a href="#references"><span>参考书目</span><span class="mono">06</span></a></li>
-          <li><a href="#edition"><span>版本与来源</span><span class="mono">07</span></a></li>
+          <li><a href="#chapters"><span>章节目录</span><span class="mono">03</span></a></li>
+          <li><a href="#reading-route"><span>阅读路线</span><span class="mono">04</span></a></li>
+          <li><a href="#references"><span>参考书目</span><span class="mono">05</span></a></li>
+          <li><a href="#edition"><span>版本与来源</span><span class="mono">06</span></a></li>
         </ul>
       </div>
 
@@ -219,31 +217,6 @@ const repoRoot = COMBINED_NOTES.source;
             </h2>
             {subject.data.overview.map((paragraph) => <p class="note-prose">{paragraph}</p>)}
           </article>
-        )
-      }
-
-      {
-        subject.data.stats.length > 0 && (
-          <section id="stats" class="manuscript-section glass">
-            <h2>
-              <span>内容统计</span>
-              <span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">CONTENT STATS</span>
-            </h2>
-            <p class="note-stat-summary mono">
-              {numberedChapters} 章 · {totalSections} 节 · {subject.data.totalPages.toLocaleString()} 页
-            </p>
-            <div class="note-stat-grid">
-              {subject.data.stats.map((stat) => (
-                <div class="note-stat">
-                  <span class="note-stat-value mono">{stat.value.toLocaleString()}</span>
-                  <span class="note-stat-label">{stat.label}</span>
-                </div>
-              ))}
-            </div>
-            <p class="note-section-note">
-              按原书 LaTeX 环境计数：定理类包含定理、引理、命题与推论；习题与解答的环境数不等同于题目数。
-            </p>
-          </section>
         )
       }
 

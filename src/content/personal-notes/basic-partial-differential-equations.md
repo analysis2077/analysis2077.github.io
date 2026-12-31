@@ -26,17 +26,6 @@ fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-not
 fullSize: "4.8 MB"
 version: v1
 featured: false
-stats:
-  - label: "定义"
-    value: 68
-  - label: "定理类"
-    value: 148
-  - label: "证明"
-    value: 119
-  - label: "例"
-    value: 32
-  - label: "习题"
-    value: 8
 volumes:
   - vol: 全一册
     title: 基础偏微分方程
