@@ -108,7 +108,12 @@ const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0)
             data-search={`${s.data.abbr} ${s.data.title} ${s.data.enTitle} ${s.data.branch} ${s.data.tags.join(' ')} ${s.data.summary}`}
           >
             <div class="subject-cover">
-              <img src={s.data.cover} alt={`${s.data.title} 封面氛围`} loading="lazy" />
+              <img
+                src={s.data.cover}
+                alt={`${s.data.title} 封面氛围`}
+                loading="lazy"
+                style={`object-position: ${s.data.coverPosition}`}
+              />
               <div class="subject-cover-scrim" />
               <span class="subject-abbr mono">{s.data.abbr}</span>
               <span class="subject-pages-pill mono">{s.data.volumes.length} 卷 · {s.data.totalPages.toLocaleString()} 页</span>

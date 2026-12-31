@@ -11,6 +11,7 @@ tags: [Hahn–Banach, 弱拓扑, Hilbert 空间, 紧算子, Hille–Yosida]
 summary: "以 Bressan 讲义打底、Brezis 为主线：Banach 空间与有界算子、Hahn–Banach 与对偶、弱拓扑与自反性、Lᵖ 与 Hilbert 空间、紧算子谱分解、Hille–Yosida 定理和一维 Sobolev 空间。"
 lead: "先补足 Banach 空间与算子基础，再进入 Brezis 的核心结构；配合 Folland 与 Conway 做补充，侧重分析、PDE 与演化方程中反复出现的工具。"
 cover: /assets/notes/cover-fa.jpg
+coverPosition: "center 18%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Functional-Analysis.pdf
 fullSize: "11.1 MB"
 version: v1.3.0

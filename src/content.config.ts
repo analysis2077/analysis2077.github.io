@@ -18,6 +18,7 @@ const personalNotes = defineCollection({
     summary: z.string(),
     lead: z.string().default(''),
     cover: z.string().default('/assets/scene-bluesky-117592618.jpg'),
+    coverPosition: z.string().default('center 28%'), // 封面裁切焦点（CSS object-position），按人物脸部逐册调整
     fullPdf: z.string().default('/assets/pdf/placeholder.pdf'), // 完整 PDF 直链（可填 GitHub Releases / R2；多卷时为合订本）
     fullSize: z.string().default('—'),
     version: z.string().default('v1.0'),

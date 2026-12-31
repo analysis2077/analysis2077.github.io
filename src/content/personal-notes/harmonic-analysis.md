@@ -11,6 +11,7 @@ tags: [Fourier 级数, 极大函数, Hilbert 变换, 奇异积分, Littlewood–
 summary: "以 Duoandikoetxea《Fourier Analysis》为底本：Fourier 级数与积分、Hardy–Littlewood 极大函数、Hilbert 变换、奇异积分、H¹ 与 BMO、加权不等式、Littlewood–Paley 理论与 T1 定理。"
 lead: "章节与编号结果对应 Duoandikoetxea 的 GSM 29，每章开头标出原书页范围；书末附 38 道跨章综合习题及解答。"
 cover: /assets/notes/cover-ha.jpg
+coverPosition: "center 28%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Harmonic-Analysis.pdf
 fullSize: "17.0 MB"
 version: v1.3.0

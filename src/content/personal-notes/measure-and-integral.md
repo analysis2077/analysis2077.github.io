@@ -11,6 +11,7 @@ tags: [测度构造, 收敛定理, 符号测度, Lᵖ 空间, Radon 测度]
 summary: "以 Folland《Real Analysis》为骨架：测度与积分、三大收敛定理、符号与复测度、测度微分、点集拓扑、Lᵖ 空间与 Radon 测度。"
 lead: "默认读者已接触过初等 Lebesgue 积分，直接进入抽象测度语言；按 Folland 第 1、2、3、4、6、7 章组织，Fourier 分析与分布留待后续专题。"
 cover: /assets/notes/cover-mi.jpg
+coverPosition: "center 8%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Measure-and-Integral.pdf
 fullSize: "3.8 MB"
 version: v1.3.0

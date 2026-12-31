@@ -68,7 +68,13 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
 
     <div class="p3-main">
       <header class="p3-header glass-hero">
-        <img class="p3-header-bg" src={subject.data.cover} alt="" aria-hidden="true" />
+        <img
+          class="p3-header-bg"
+          src={subject.data.cover}
+          alt=""
+          aria-hidden="true"
+          style={`object-position: ${subject.data.coverPosition}`}
+        />
         <div class="p3-header-body">
           <div class="breadcrumb">
             <a href="/">首页</a><span>/</span>

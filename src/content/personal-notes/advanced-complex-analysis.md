@@ -11,6 +11,7 @@ tags: [Cauchy 积分, 解析延拓, Riemann 映射, 有理逼近, Bergman 核, �
 summary: "以 Greene–Krantz《Function Theory of One Complex Variable》为主线：Cauchy 积分与留数、整函数与无穷乘积、解析延拓、Riemann 映射与拓扑、有理逼近、Bergman 核与特殊函数。"
 lead: "用“局部原函数何时能拼成整体”这一问题贯穿全书：从 Cauchy 定理与绕数出发，经过零点计数、解析延拓与 Riemann 映射，最后落到有理逼近、Bergman 核与 Γ / ζ 等特殊函数。"
 cover: /assets/notes/cover-aca.jpg
+coverPosition: "center 20%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Advanced-Complex-Analysis.pdf
 fullSize: "18.7 MB"
 version: v1.3.0

@@ -26,6 +26,7 @@ collections:
       - { name: summary, label: 卡片摘要, widget: text }
       - { name: lead, label: 详情导语, widget: text, required: false }
       - { name: cover, label: 封面图路径, widget: string, default: /assets/scene-bluesky-117592618.jpg }
+      - { name: coverPosition, label: 封面裁切焦点（CSS object-position）, widget: string, default: 'center 28%' }
       - { name: fullPdf, label: 完整 PDF 直链（多卷时为合订本；建议 GitHub Releases）, widget: string, default: /assets/pdf/placeholder.pdf }
       - { name: fullSize, label: PDF 大小, widget: string, default: '—' }
 

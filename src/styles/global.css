@@ -1539,7 +1539,9 @@ html.is-motion-paused .portal-sky-canvas {
 }
 .subject-cover {
   position: relative;
-  height: 118px;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  max-height: 240px;
   overflow: hidden;
   border-bottom: 1px solid var(--hairline);
 }
