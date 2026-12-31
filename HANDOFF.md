@@ -40,7 +40,7 @@ npm run preview      # 本地预览 dist → http://localhost:4321
 | 个人笔记 | `src/content/personal-notes/` | `basic-partial-differential-equations.md` 等 6 条 | `abbr, title, enTitle, status, totalPages, date, summary` | `order` 排序、`volumes[]`（分卷：vol/title/pages/pdf/status…）、`fullPdf`（合订本，可指 GitHub Releases 直链）、`cover`、`featured` |
 | 讨论班 | `src/content/seminars/` | `sem-harmonic-analysis.md` 等 3 条 | `code, title, status(ongoing/archived), term, date, summary` | `sessions[]`（第 N 讲/日期/主题/主讲人/单场 pdf）、`bundlePdf/bundlePages`、`cover`、`prerequisites/references` |
 | 个人随笔 | `src/content/essays/` | 3 条 | `title, category(history/expository/theory), date, summary` | 正文写在 frontmatter 之后的 Markdown；**数学公式用 LaTeX**：行内 `$H_0^1(U)$`、独立 `$$ \int_U f \,dx $$`（已接入 remark-math + KaTeX，样式已在 global.css 适配玻璃卡）；图片 `![alt](/assets/...)`；`subtitle/readTime/tags/isNew/featured` |
-| 作品与代码 | `src/content/works/` | 3 条 | `title, kind(latex), date, summary` | `order`（手动排序）、`snippet`（网页内展开复制的高亮代码）、`highlights[]`、`repoUrl/demoUrl/demoLabel`、`cover` |
+| 作品与代码 | `src/content/works/` | 4 条 | `title, kind(latex/manim), date, summary` | `order`（手动排序）、`snippet`（网页内展开复制的高亮代码）、`highlights[]`、`repoUrl/demoUrl/demoLabel`、`cover`；页面按 `kind` 分为 LaTeX / Manim 两个区 |
 | 更新日志 | `src/content/changelog/` | 6 条 | `date, text, status(done/wip/new)` | `new` 会在首页与顶条显示 NEW! 徽章 |
 
 **录入流程**：新建 `.md` → 填 frontmatter（照抄同目录样例改值）→ PDF 放 `public/assets/pdf/` → `npm run build`。列表页、详情页、首页精选（`featured: true`）、NEW 标（`isNew/status: new`）、搜索**全部自动更新，无需改任何页面代码**。

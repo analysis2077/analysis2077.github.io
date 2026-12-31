@@ -5,6 +5,36 @@ import Base from '../../layouts/Base.astro';
 const all = (await getCollection('works')).sort(
   (a, b) => a.data.order - b.data.order || b.data.date.localeCompare(a.data.date),
 );
+
+const zoneMeta = {
+  latex: {
+    anchor: 'latex-zone',
+    numeral: 'I',
+    kicker: 'LaTeX Templates',
+    title: 'LaTeX 模板',
+    badge: 'LaTeX 模板',
+    blurb: '书籍、讲义与 Beamer 幻灯片模板，适合课程笔记、讨论班与学术报告。',
+    emptyTitle: 'LaTeX 模板正在整理',
+    emptyText: '更多书册、讲义与幻灯片模板正在归档中。',
+  },
+  manim: {
+    anchor: 'manim-zone',
+    numeral: 'II',
+    kicker: 'Manim Visualizations',
+    title: 'Manim 可视化代码',
+    badge: 'Manim 可视化',
+    blurb: '数学动画、示意图与可视化源码，用代码把推导和几何直观呈现出来。',
+    emptyTitle: 'Manim 可视化代码正在整理',
+    emptyText: '第一组数学动画与可视化源码即将加入。',
+  },
+} as const;
+
+const zoneOrder = ['latex', 'manim'] as const;
+const zones = zoneOrder.map((kind) => ({
+  kind,
+  items: all.filter((w) => w.data.kind === kind),
+  meta: zoneMeta[kind],
+}));
 ---
 
 <Base title="作品与代码库 · 打工战士之家" active="works">
@@ -16,61 +46,86 @@ const all = (await getCollection('works')).sort(
       </div>
       <h1>作品与代码库</h1>
       <p>
-        沉淀自用的数学工具与开源代码，聚焦 <strong>LaTeX 模板</strong>（书籍、讲义与 Beamer 幻灯片），目前共 {all.length} 项。
+        沉淀自用的数学工具与开源代码，分为 <strong>LaTeX 模板</strong>（书籍、讲义与 Beamer 幻灯片）与 <strong>Manim 可视化代码</strong>（数学动画与可视化源码）两个区，目前共 {all.length} 项。
       </p>
     </header>
 
-    <div class="works-grid" id="wk-grid">
+    <div class="works-zones" id="works-zones">
       {
-        all.map((w, idx) => (
-          <article class="work-card glass">
-            <div class="work-cover">
-              <img src={w.data.cover} alt={w.data.title} loading="lazy" />
-              <div class="work-cover-scrim" />
-              <span class="badge badge-pdf work-kind-badge">
-                LaTeX 模板 · {w.data.version}
-              </span>
+        zones.map(({ kind, items, meta }) => (
+          <section class="works-zone" id={meta.anchor} aria-labelledby={`${kind}-zone-title`}>
+            <div class="works-zone-head">
+              <div class="works-zone-copy">
+                <span class="works-zone-kicker mono">{meta.numeral} · {meta.kicker}</span>
+                <h2 id={`${kind}-zone-title`}>{meta.title}</h2>
+                <p>{meta.blurb}</p>
+              </div>
+              <span class="works-zone-count mono">{items.length} 项</span>
             </div>
 
-            <div class="work-body">
-              <div class="badge-row">
-                <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">{w.data.date}</span>
-                {w.data.tags.map((t) => <span class="badge">{t}</span>)}
+            {items.length > 0 ? (
+              <div class="works-grid">
+                {items.map((w, idx) => (
+                  <article class="work-card glass">
+                    <div class="work-cover">
+                      <img src={w.data.cover} alt={w.data.title} loading="lazy" />
+                      <div class="work-cover-scrim" />
+                      <span class="badge badge-pdf work-kind-badge">
+                        {meta.badge} · {w.data.version}
+                      </span>
+                    </div>
+
+                    <div class="work-body">
+                      <div class="badge-row">
+                        <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">{w.data.date}</span>
+                        {w.data.tags.map((t) => <span class="badge">{t}</span>)}
+                      </div>
+                      <h3>{w.data.title}</h3>
+                      <p class="doc-excerpt">{w.data.summary}</p>
+
+                      {w.data.highlights.length > 0 && (
+                        <ul class="work-highlights">
+                          {w.data.highlights.map((h) => <li>{h}</li>)}
+                        </ul>
+                      )}
+
+                      {w.data.snippet && (
+                        <details class="code-disclosure" data-pagefind-ignore>
+                          <summary>
+                            <span class="mono">展开核心代码片段（{w.data.snippetLang}） ▾</span>
+                            <button
+                              type="button"
+                              class="btn btn-glass btn-sm copy-snippet-btn"
+                              data-snippet-id={`snip-${kind}-${idx}`}
+                              style="padding: 3px 9px; font-size: 0.72rem;"
+                            >
+                              复制代码
+                            </button>
+                          </summary>
+                          <pre class="code-box" id={`snip-${kind}-${idx}`}>{w.data.snippet}</pre>
+                        </details>
+                      )}
+
+                      <div class="volume-actions" style="margin-top: auto;" data-pagefind-ignore>
+                        <a class="btn btn-primary btn-sm" href={w.data.repoUrl} target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+                        {w.data.demoUrl && (
+                          <a class="btn btn-glass btn-sm" href={w.data.demoUrl} target="_blank" rel="noopener">{w.data.demoLabel}</a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
               </div>
-              <h3>{w.data.title}</h3>
-              <p class="doc-excerpt">{w.data.summary}</p>
-
-              {w.data.highlights.length > 0 && (
-                <ul class="work-highlights">
-                  {w.data.highlights.map((h) => <li>{h}</li>)}
-                </ul>
-              )}
-
-              {w.data.snippet && (
-                <details class="code-disclosure" data-pagefind-ignore>
-                  <summary>
-                    <span class="mono">展开核心代码片段（{w.data.snippetLang}） ▾</span>
-                    <button
-                      type="button"
-                      class="btn btn-glass btn-sm copy-snippet-btn"
-                      data-snippet-id={`snip-${idx}`}
-                      style="padding: 3px 9px; font-size: 0.72rem;"
-                    >
-                      复制代码
-                    </button>
-                  </summary>
-                  <pre class="code-box" id={`snip-${idx}`}>{w.data.snippet}</pre>
-                </details>
-              )}
-
-              <div class="volume-actions" style="margin-top: auto;" data-pagefind-ignore>
-                <a class="btn btn-primary btn-sm" href={w.data.repoUrl} target="_blank" rel="noopener">GitHub 仓库 ↗</a>
-                {w.data.demoUrl && (
-                  <a class="btn btn-glass btn-sm" href={w.data.demoUrl} target="_blank" rel="noopener">{w.data.demoLabel}</a>
-                )}
+            ) : (
+              <div class="works-empty glass">
+                <img src="/assets/expr-uniform-curious.png" alt="" />
+                <div>
+                  <strong>{meta.emptyTitle}</strong>
+                  <p>{meta.emptyText}</p>
+                </div>
               </div>
-            </div>
-          </article>
+            )}
+          </section>
         ))
       }
     </div>
@@ -80,7 +135,7 @@ const all = (await getCollection('works')).sort(
 <script>
   // View Transitions：换页后重新绑定（astro:page-load 首载与每次换页均触发）
   document.addEventListener('astro:page-load', () => {
-    const __guard = document.getElementById('wk-grid');
+    const __guard = document.getElementById('works-zones');
     if (!__guard || __guard.dataset.pageInit) return;
     __guard.dataset.pageInit = '1';
 

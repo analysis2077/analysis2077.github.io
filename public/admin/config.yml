@@ -73,7 +73,7 @@ collections:
     fields:
       - { name: order, label: 排序, widget: number, default: 99, required: false }
       - { name: title, label: 作品名称, widget: string }
-      - { name: kind, label: 分类, widget: select, options: [{ label: LaTeX 模板, value: latex }] }
+      - { name: kind, label: 分类, widget: select, options: [{ label: LaTeX 模板, value: latex }, { label: Manim 可视化代码, value: manim }] }
       - { name: version, label: 版本号, widget: string, default: v1.0 }
       - { name: date, label: 更新日期, widget: string }
       - { name: tags, label: 标签, widget: list, default: [] }

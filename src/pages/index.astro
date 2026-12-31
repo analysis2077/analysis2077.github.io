@@ -8,6 +8,8 @@ const personalNotes = (await getCollection('personalNotes')).sort((a, b) => a.da
 const seminars = (await getCollection('seminars')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
 const essays = (await getCollection('essays')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
 const works = await getCollection('works');
+const latexWorks = works.filter((w) => w.data.kind === 'latex').length;
+const manimWorks = works.filter((w) => w.data.kind === 'manim').length;
 const logs = (await getCollection('changelog')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
 
 const totalPersonalPages = personalNotes.reduce((sum, s) => sum + s.data.totalPages, 0);
@@ -60,11 +62,11 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
             </div>
           </div>
 
-          <h1 class="portal-title">打工战士之家</h1>
+          <h1 class="portal-title" lang="en">Room for Infinity</h1>
           <hr class="portal-divider" />
           <p class="portal-quote">
-            「欢迎回来，老师。今天的证明与讲义都整理好啦——推导卡壳的话，我也陪你一起算哦。」
-            <small>个人数学学习档案馆 · 千页学科长卷、讨论班、三板块随笔与 LaTeX 模板代码库</small>
+            「在有限的生命里，做一点关于无穷的事情。」
+            <small lang="en">Analysis2077 · A Personal Mathematics Archive</small>
           </p>
 
           <nav class="portal-pill-groups" aria-label="主门户分组导航">
@@ -79,7 +81,8 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
             <div class="portal-pill-row">
               <span class="portal-row-label">检索与外链</span>
               <a href="/search/" class="portal-pill portal-pill-sub mono">全站搜索</a>
-              <a href="/works/" class="portal-pill portal-pill-sub mono">LaTeX 模板</a>
+              <a href="/works/#latex-zone" class="portal-pill portal-pill-sub mono">LaTeX 模板</a>
+              <a href="/works/#manim-zone" class="portal-pill portal-pill-sub mono">Manim 代码</a>
               <a href={PROFILE.github} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">GitHub</a>
               <a href={PROFILE.bilibili} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">bilibili</a>
             </div>
@@ -134,10 +137,10 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
           <a href="/works/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 180ms">
             <div class="dir-top">
               <span class="dir-num">Section IV · 作品与代码库</span>
-              <span class="dir-count mono">LaTeX 模板 ({works.length})</span>
+              <span class="dir-count mono">LaTeX {latexWorks} · Manim {manimWorks}</span>
             </div>
-            <h3>LaTeX 模板与学术排版</h3>
-            <p>收录八主题书册、数学讲义与 Beamer 幻灯片等 LaTeX 模板源码，支持页内展开复制。</p>
+            <h3>LaTeX 模板与 Manim 可视化</h3>
+            <p>收录八主题书册、数学讲义、Beamer 幻灯片与 Manim 数学动画源码，支持页内展开复制。</p>
             <div class="dir-foot"><span class="mono">/works/</span><span>查阅代码库 →</span></div>
           </a>
 

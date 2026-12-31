@@ -110,20 +110,20 @@ const essays = defineCollection({
   }),
 });
 
-// 4. 作品与代码库（LaTeX 模板）
+// 4. 作品与代码库（LaTeX 模板 / Manim 可视化代码）
 const works = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/works' }),
   schema: z.object({
     order: z.number().default(99), // 手动排序，数字越小越靠前
     title: z.string(),
-    kind: z.enum(['latex']), // LaTeX 模板
+    kind: z.enum(['latex', 'manim']), // LaTeX 模板 | Manim 可视化代码
     version: z.string().default('v1.0'),
     date: z.string(),
     tags: z.array(z.string()).default([]),
     summary: z.string(),
     cover: z.string().default('/assets/scene-twilight-147986337.jpg'),
     repoUrl: z.string().default('https://github.com/'),
-    demoUrl: z.string().default(''), // 示例 PDF 等外部预览链接
+    demoUrl: z.string().default(''), // 示例 PDF、演示视频等外部链接
     demoLabel: z.string().default('在线预览'),
     highlights: z.array(z.string()).default([]),
     snippetLang: z.string().default('tex'),
