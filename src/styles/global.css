@@ -1464,29 +1464,29 @@ html.is-motion-paused .portal-sky-canvas {
 /* 个人笔记：The Unfinished Way 七卷合订本焦点卡片 */
 .combined-edition {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
   border-radius: var(--r-md);
   overflow: hidden;
   scroll-margin-top: 80px;
 }
 .combined-edition-media {
   position: relative;
-  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #dbe9f7;
 }
 .combined-edition-media img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  height: auto;
 }
 .combined-edition-body {
   padding: 24px 26px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 8px;
 }
 .combined-edition-body h2 {
@@ -2004,7 +2004,6 @@ html.is-motion-paused .portal-sky-canvas {
 /* 响应式适配 */
 @media (max-width: 1080px) {
   .combined-edition { grid-template-columns: 1fr; }
-  .combined-edition-media { min-height: 0; aspect-ratio: 1920 / 1471; }
   .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-grid { grid-template-columns: 1fr; }
   .archive-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
