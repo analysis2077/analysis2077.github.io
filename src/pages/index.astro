@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { PROFILE } from '../data/profile';
+import { COMBINED_NOTES } from '../data/notes';
 
 const personalNotes = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
 const seminars = (await getCollection('seminars')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
@@ -97,7 +98,7 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
       <div>
         <div class="sec-head">
           <h2><span class="sec-roman">I.</span> 档案馆栏目总览</h2>
-          <a href="/notes/" class="sec-more">浏览 6 门学科个人笔记 →</a>
+          <a href="/notes/" class="sec-more">浏览 {personalNotes.length} 门学科个人笔记 →</a>
         </div>
         <div class="p1-dirs">
           <a href="/notes/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 0ms">
@@ -106,7 +107,7 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
               <span class="dir-count mono">{personalNotes.length} 科 · {totalPersonalPages.toLocaleString()} 页</span>
             </div>
             <h3>按学科编撰的千页长卷</h3>
-            <p>覆盖数学分析、ODE、复分析、BPDE、测度与积分、泛函分析 6 门核心学科（可扩展至 15 门），分卷秒开 + 合订下载。</p>
+            <p>数学分析、ODE、BPDE、高级复分析、测度与积分、泛函分析、调和分析 {personalNotes.length} 门独立成书（可扩展至 15 门）；另附 {COMBINED_NOTES.pages.toLocaleString()} 页合订本《{COMBINED_NOTES.title}》。</p>
             <div class="dir-foot"><span class="mono">/notes/</span><span>查看学科卡片 →</span></div>
           </a>
 
@@ -165,13 +166,13 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
                   <div class="badge-row">
                     <span class="doc-code mono">{leadSubject.data.abbr} · 个人笔记长卷</span>
                     <span class={`badge badge-${leadSubject.data.status}`}><i class="badge-dot" />{leadSubject.data.status === 'done' ? '主体完稿' : '持续增补'}</span>
-                    <span class="badge badge-pdf">{leadSubject.data.volumes.length} 卷 · {leadSubject.data.totalPages} 页</span>
+                    <span class="badge badge-pdf">{leadSubject.data.volumes.length} 卷 · {leadSubject.data.totalPages.toLocaleString()} 页</span>
                   </div>
                   <h3>{leadSubject.data.title} · <span class="italic" style="font-weight: 400; font-size: 0.92rem; color: var(--ink-muted);">{leadSubject.data.enTitle}</span></h3>
                   <p>{leadSubject.data.summary}</p>
                   <div class="doc-foot">
                     <span>关键词：{leadSubject.data.tags.join(' · ')}</span>
-                    <span class="mono">{leadSubject.data.date} · 分卷阅读 →</span>
+                    <span class="mono">{leadSubject.data.date} · 进入学科 →</span>
                   </div>
                 </a>
               )

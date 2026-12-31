@@ -1,9 +1,12 @@
+import { COMBINED_NOTES } from './notes';
+
 // 个人档案规模快照（用于个人介绍等摘要展示）
-// 真实笔记仓库为七部独立教材，合计 4,080 页；这里展示合订工程口径（约 4,102 页）。
-// 当前 src/content/personal-notes/ 仍是 6 条样例数据；迁移真实七册后请同步本文件。
+// 七部独立教材合计 4,080 页；《The Unfinished Way》合订本 4,102 页。
 export const ARCHIVE_SUMMARY = {
   personalNotes: {
-    coreSubjects: 7,
-    combinedPages: 4102,
+    coreSubjects: COMBINED_NOTES.volumes,
+    standalonePages: COMBINED_NOTES.standalonePages,
+    combinedTitle: COMBINED_NOTES.title,
+    combinedPages: COMBINED_NOTES.pages,
   },
 } as const;

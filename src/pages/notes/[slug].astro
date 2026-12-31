@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { COMBINED_NOTES } from '../../data/notes';
 
 export async function getStaticPaths() {
   const subjects = await getCollection('personalNotes');
@@ -23,11 +24,14 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
           <dt>学科简称</dt><dd class="mono">{subject.data.abbr}</dd>
           <dt>所属分支</dt><dd>{subject.data.branch}</dd>
           <dt>当前版本</dt><dd class="mono">{subject.data.version}</dd>
-          <dt>分册数量</dt><dd class="mono">{subject.data.volumes.length} 卷</dd>
-          <dt>累计篇幅</dt><dd class="mono">{subject.data.totalPages} 页</dd>
+          <dt>成书卷数</dt><dd class="mono">{subject.data.volumes.length} 卷</dd>
+          <dt>全书页数</dt><dd class="mono">{subject.data.totalPages.toLocaleString()} 页</dd>
           {subject.data.plannedPages && <><dt>预计总长</dt><dd class="mono">{subject.data.plannedPages}</dd></>}
           <dt>最近修订</dt><dd class="mono">{subject.data.date}</dd>
         </dl>
+        <p class="rail-series-note">
+          收录于七卷合订本《<a href="/notes/#unfinished-way">{COMBINED_NOTES.title}</a>》（{COMBINED_NOTES.pages.toLocaleString()} 页）。
+        </p>
       </div>
 
       <div class="rail-box glass-strong">
@@ -37,7 +41,7 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
             <li>
               <a href={`#vol-${idx + 1}`}>
                 <span>{v.vol} · {v.title}</span>
-                <span class="mono">{v.pages}p</span>
+                <span class="mono">{v.pages.toLocaleString()}p</span>
               </a>
             </li>
           ))}
@@ -72,7 +76,7 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
             <span class="mono" style="color: var(--ink-primary);">{subject.data.abbr}</span>
           </div>
           <div class="badge-row" style="margin-top: 8px;">
-            <span class="badge badge-pdf">{subject.data.abbr} · {subject.data.totalPages} 页</span>
+            <span class="badge badge-pdf">{subject.data.abbr} · {subject.data.totalPages.toLocaleString()} 页</span>
             <span class={`badge badge-${subject.data.status}`}>
               <i class="badge-dot" />{subject.data.status === 'done' ? '主体完稿' : '持续增补'}
             </span>
@@ -85,20 +89,24 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
         </div>
       </header>
 
-      <!-- 完整合订本工具条（支持 GitHub Releases / R2 直链，不拖慢首屏） -->
-      <div class="pdf-toolbar glass-strong" data-pagefind-ignore>
-        <div class="pdf-toolbar-info">
-          <span class="mono" style="color: var(--accent-blue); font-weight: 600;">完整合订本 · {subject.data.totalPages} 页</span>
-          <span>·</span>
-          <span class="mono">{subject.data.fullSize}</span>
-          <span>·</span>
-          <span>长卷建议优先按下方分卷秒开</span>
-        </div>
-        <div class="pdf-toolbar-actions">
-          <a class="btn btn-primary btn-sm" href={subject.data.fullPdf} target="_blank" rel="noopener">新标签打开合订本</a>
-          <a class="btn btn-glass btn-sm" href={subject.data.fullPdf} download>下载合订本 PDF</a>
-        </div>
-      </div>
+      <!-- 多卷时才显示完整合订本工具条；单册成书由下方本册卡片直接提供 PDF 入口 -->
+      {
+        subject.data.volumes.length > 1 && (
+          <div class="pdf-toolbar glass-strong" data-pagefind-ignore>
+            <div class="pdf-toolbar-info">
+              <span class="mono" style="color: var(--accent-blue); font-weight: 600;">完整合订本 · {subject.data.totalPages.toLocaleString()} 页</span>
+              <span>·</span>
+              <span class="mono">{subject.data.fullSize}</span>
+              <span>·</span>
+              <span>长卷建议优先按下方分卷秒开</span>
+            </div>
+            <div class="pdf-toolbar-actions">
+              <a class="btn btn-primary btn-sm" href={subject.data.fullPdf} target="_blank" rel="noopener">新标签打开合订本</a>
+              <a class="btn btn-glass btn-sm" href={subject.data.fullPdf} download>下载合订本 PDF</a>
+            </div>
+          </div>
+        )
+      }
 
       <!-- 分卷卡片列表（每卷独立按需加载预览，应对单科 1000+ 页体量） -->
       <section class="volume-stack">
@@ -112,7 +120,7 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
                     <span class={`badge badge-${v.status}`}>
                       <i class="badge-dot" />{v.status === 'done' ? '已发布' : '整理中'}
                     </span>
-                    <span class="badge badge-pdf">PDF · {v.pages} 页</span>
+                    <span class="badge badge-pdf">PDF · {v.pages.toLocaleString()} 页</span>
                     <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">{v.size}</span>
                   </div>
                   <h2 class="volume-title">{v.title}</h2>
@@ -131,16 +139,20 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
               )}
 
               <div class="volume-actions" data-pagefind-ignore>
-                <a class="btn btn-primary btn-sm" href={v.pdf} target="_blank" rel="noopener">新标签阅读本卷</a>
-                <a class="btn btn-glass btn-sm" href={v.pdf} download>下载本卷 PDF</a>
-                <button
-                  type="button"
-                  class="btn btn-glass btn-sm vol-embed-btn"
-                  data-pdf-url={v.pdf}
-                  data-target={`vol-embed-${idx + 1}`}
-                >
-                  页内按需预览
-                </button>
+                <a class="btn btn-primary btn-sm" href={v.pdf} target="_blank" rel="noopener">打开本册 PDF</a>
+                <a class="btn btn-glass btn-sm" href={v.pdf} download>下载本册 PDF</a>
+                {
+                  v.pdf.startsWith('/') && (
+                    <button
+                      type="button"
+                      class="btn btn-glass btn-sm vol-embed-btn"
+                      data-pdf-url={v.pdf}
+                      data-target={`vol-embed-${idx + 1}`}
+                    >
+                      页内按需预览
+                    </button>
+                  )
+                }
               </div>
               <div id={`vol-embed-${idx + 1}`} class="pdf-embed-wrap" hidden data-pagefind-ignore />
             </article>

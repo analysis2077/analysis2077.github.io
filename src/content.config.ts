@@ -1,12 +1,12 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// 1. 个人笔记（按学科卡片组织，支持单科 1000+ 页分卷 PDF + 完整合订本 + 外部 Releases 直链）
+// 1. 个人笔记（按学科卡片组织；七册独立成书，PDF 托管于 GitHub Releases，单科可再拆分卷）
 const personalNotes = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/personal-notes' }),
   schema: z.object({
-    order: z.number().default(99), // 学科卡片排序（6 科可扩展至 15+ 科）
-    abbr: z.string(), // 学科简称徽章，如 MA / ODE / CA / BPDE / MI / FA
+    order: z.number().default(99), // 学科卡片排序（当前 7 科，可扩展至 15+ 科）
+    abbr: z.string(), // 学科简称徽章，如 MA / ODE / BPDE / ACA / MI / FA / HA
     title: z.string(), // 中文学科名，如 数学分析
     enTitle: z.string(), // 英文学科名，如 Mathematical Analysis
     branch: z.enum(['分析与方程', '代数与几何', '拓扑与概率', '其他专题']).default('分析与方程'),
@@ -18,7 +18,7 @@ const personalNotes = defineCollection({
     summary: z.string(),
     lead: z.string().default(''),
     cover: z.string().default('/assets/scene-bluesky-117592618.jpg'),
-    fullPdf: z.string().default('/assets/pdf/placeholder.pdf'), // 完整合订本直链（可填 GitHub Releases / R2）
+    fullPdf: z.string().default('/assets/pdf/placeholder.pdf'), // 完整 PDF 直链（可填 GitHub Releases / R2；多卷时为合订本）
     fullSize: z.string().default('—'),
     version: z.string().default('v1.0'),
     featured: z.boolean().default(false),

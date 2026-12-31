@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { COMBINED_NOTES } from '../../data/notes';
 
 const subjects = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
 const branches = [...new Set(subjects.map((s) => s.data.branch))];
@@ -17,31 +18,60 @@ const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0)
       </div>
       <h1>个人笔记 · 学科总库</h1>
       <p>
-        按数学分支独立编撰的个人长卷讲义（面向 5,000+ 页长期规模设计：每门学科拆卷提供轻量 PDF 与完整合订本直链，支持无缝扩展至 10–15 门学科）。
+        {subjects.length} 部独立成书的个人讲义：{subjects.map((s) => s.data.title).join('、')}。
+        七册合计 {totalPages.toLocaleString()} 页，合订本《{COMBINED_NOTES.title}》{COMBINED_NOTES.pages.toLocaleString()} 页；每册均提供独立 PDF。
       </p>
     </header>
+
+    <!-- The Unfinished Way · 七卷合订本焦点卡片 -->
+    <section class="combined-edition glass" id="unfinished-way" aria-labelledby="combined-title">
+      <div class="combined-edition-media">
+        <img src={COMBINED_NOTES.banner} alt={`《${COMBINED_NOTES.title}》七册教材合影`} loading="lazy" />
+      </div>
+      <div class="combined-edition-body">
+        <span class="doc-code mono">COMBINED EDITION · 七卷合订</span>
+        <h2 id="combined-title">{COMBINED_NOTES.title}</h2>
+        <p class="combined-edition-sub italic">{COMBINED_NOTES.subtitle}</p>
+        <p class="combined-edition-desc">
+          七册独立成书合计 <strong class="mono">{COMBINED_NOTES.standalonePages.toLocaleString()}</strong> 页；
+          合订本另含总序、总目录与分部前置内容，共 <strong class="mono">{COMBINED_NOTES.pages.toLocaleString()}</strong> 页。
+        </p>
+        <div class="badge-row">
+          <span class="badge badge-pdf">合订本 · {COMBINED_NOTES.pages.toLocaleString()} 页</span>
+          <span class="badge">{COMBINED_NOTES.volumes} 卷</span>
+          <span class="badge mono">{COMBINED_NOTES.version}</span>
+          <span class="badge mono">{COMBINED_NOTES.date}</span>
+        </div>
+        <div class="combined-edition-actions">
+          <a class="btn btn-primary btn-sm" href={COMBINED_NOTES.pdf} target="_blank" rel="noopener">打开合订本 PDF</a>
+          <a class="btn btn-glass btn-sm" href={COMBINED_NOTES.pdf} download>下载合订本</a>
+          <a class="btn btn-glass btn-sm" href={COMBINED_NOTES.source} target="_blank" rel="noopener">LaTeX 源码</a>
+        </div>
+        <p class="combined-edition-note">合订本 PDF 由 GitHub Releases 托管，点击后在新标签页打开或下载。</p>
+      </div>
+    </section>
 
     <!-- 规模概览条 -->
     <div class="archive-stat-strip" data-pagefind-ignore>
       <div class="archive-stat-item glass">
         <span class="archive-stat-num mono">{subjects.length} 门</span>
-        <span class="archive-stat-label">当前已建学科（可扩展至 15 门）</span>
+        <span class="archive-stat-label">独立学科（可扩展至 15 门）</span>
       </div>
       <div class="archive-stat-item glass">
         <span class="archive-stat-num mono">{totalVolumes} 卷</span>
-        <span class="archive-stat-label">独立分册 LaTeX PDF</span>
+        <span class="archive-stat-label">独立成书 PDF</span>
       </div>
       <div class="archive-stat-item glass">
         <span class="archive-stat-num mono">{totalPages.toLocaleString()} 页</span>
-        <span class="archive-stat-label">累计规划与整理篇幅</span>
+        <span class="archive-stat-label">{subjects.length} 册合计页数</span>
       </div>
       <div class="archive-stat-item glass">
-        <span class="archive-stat-num mono">分卷 + 合订</span>
-        <span class="archive-stat-label">千页长卷秒开阅读模式</span>
+        <span class="archive-stat-num mono">{COMBINED_NOTES.pages.toLocaleString()} 页</span>
+        <span class="archive-stat-label">{COMBINED_NOTES.title} 合订本</span>
       </div>
     </div>
 
-    <!-- 学科大类筛选 + 搜索（方便 6 科扩至 15 科） -->
+    <!-- 学科大类筛选 + 搜索（适应 7 科扩至 15 科） -->
     <div class="section-tabs glass-strong" data-pagefind-ignore>
       <div class="tab-group" role="tablist" aria-label="学科大类筛选">
         <button type="button" class="tab-pill is-active" data-branch-tab="all">
@@ -81,7 +111,7 @@ const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0)
               <img src={s.data.cover} alt={`${s.data.title} 封面氛围`} loading="lazy" />
               <div class="subject-cover-scrim" />
               <span class="subject-abbr mono">{s.data.abbr}</span>
-              <span class="subject-pages-pill mono">{s.data.volumes.length} 卷 · {s.data.totalPages} 页</span>
+              <span class="subject-pages-pill mono">{s.data.volumes.length} 卷 · {s.data.totalPages.toLocaleString()} 页</span>
             </div>
             <div class="subject-body">
               <div class="badge-row">
@@ -95,7 +125,7 @@ const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0)
               <p class="subject-summary">{s.data.summary}</p>
               <div class="subject-foot">
                 <span>{s.data.tags.slice(0, 3).join(' · ')}</span>
-                <span class="mono" style="color: var(--accent-blue);">进入分卷 →</span>
+                <span class="mono" style="color: var(--accent-blue);">进入学科 →</span>
               </div>
             </div>
           </a>
@@ -106,7 +136,7 @@ const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0)
     <div class="empty-state-center glass" id="pn-empty" hidden>
       <img src="/assets/expr-uniform-curious.png" alt="黑见芹香好奇表情" />
       <h3>暂时没有匹配的学科卡片</h3>
-      <p style="font-size: 0.86rem; color: var(--ink-secondary);">「这门分支也许还在草稿计划里，先清除关键词看看现有 6 门学科吧。」</p>
+      <p style="font-size: 0.86rem; color: var(--ink-secondary);">「这门分支也许还在草稿计划里，先清除关键词看看现有 {subjects.length} 门学科吧。」</p>
       <button type="button" class="btn btn-primary btn-sm" id="pn-reset">显示全部学科</button>
     </div>
   </div>
