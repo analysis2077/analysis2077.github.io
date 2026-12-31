@@ -1417,7 +1417,7 @@ html.is-motion-paused .portal-sky-canvas {
    严格遵守硬性约束：学术衬线 · 磨砂玻璃 · 无任何单边竖线装饰 · 深浅双态 WCAG AA
    ========================================================================= */
 
-/* 通用分区切换条（如 本科/研究生、三板块随笔、LaTeX/Manim、学科大类） */
+/* 通用分区切换条（如 本科/研究生、三板块随笔、学科大类） */
 .section-tabs {
   display: flex;
   align-items: center;
@@ -1760,7 +1760,7 @@ html.is-motion-paused .portal-sky-canvas {
   color: inherit;
 }
 
-/* 作品与代码库：LaTeX 模板 & Manim 可视化卡片 */
+/* 作品与代码库：LaTeX 模板卡片 */
 .works-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

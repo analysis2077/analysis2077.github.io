@@ -2,9 +2,9 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
-const all = (await getCollection('works')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
-const latexList = all.filter((w) => w.data.kind === 'latex');
-const manimList = all.filter((w) => w.data.kind === 'manim');
+const all = (await getCollection('works')).sort(
+  (a, b) => a.data.order - b.data.order || b.data.date.localeCompare(a.data.date),
+);
 ---
 
 <Base title="作品与代码库 · 打工战士之家" active="works">
@@ -16,34 +16,19 @@ const manimList = all.filter((w) => w.data.kind === 'manim');
       </div>
       <h1>作品与代码库</h1>
       <p>
-        沉淀自用的数学工具与开源代码，分为两大板块：<strong>① LaTeX 模板</strong>（书籍讲义 / 讨论班 Beamer）与 <strong>② Manim 可视化代码</strong>（动力系统与复分析动画源码）。
+        沉淀自用的数学工具与开源代码，聚焦 <strong>LaTeX 模板</strong>（书籍、讲义与 Beamer 幻灯片），目前共 {all.length} 项。
       </p>
     </header>
-
-    <div class="section-tabs glass-strong" data-pagefind-ignore>
-      <div class="tab-group" role="tablist" aria-label="作品分类切换">
-        <button type="button" class="tab-pill is-active" data-work-tab="all">
-          全部作品 <span class="tab-count">{all.length}</span>
-        </button>
-        <button type="button" class="tab-pill" data-work-tab="latex">
-          ① LaTeX 模板 <span class="tab-count">{latexList.length}</span>
-        </button>
-        <button type="button" class="tab-pill" data-work-tab="manim">
-          ② Manim 可视化代码 <span class="tab-count">{manimList.length}</span>
-        </button>
-      </div>
-      <span class="result-count mono" id="wk-count">共 {all.length} 项开源作品</span>
-    </div>
 
     <div class="works-grid" id="wk-grid">
       {
         all.map((w, idx) => (
-          <article class="work-card glass" data-kind={w.data.kind}>
+          <article class="work-card glass">
             <div class="work-cover">
               <img src={w.data.cover} alt={w.data.title} loading="lazy" />
               <div class="work-cover-scrim" />
               <span class="badge badge-pdf work-kind-badge">
-                {w.data.kind === 'latex' ? '① LaTeX 模板' : '② Manim 可视化'} · {w.data.version}
+                LaTeX 模板 · {w.data.version}
               </span>
             </div>
 
@@ -98,24 +83,6 @@ const manimList = all.filter((w) => w.data.kind === 'manim');
     const __guard = document.getElementById('wk-grid');
     if (!__guard || __guard.dataset.pageInit) return;
     __guard.dataset.pageInit = '1';
-    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-work-tab]')];
-    const cards = [...document.querySelectorAll<HTMLElement>('#wk-grid .work-card')];
-    const countEl = document.getElementById('wk-count')!;
-
-    function apply(kind: string) {
-      tabs.forEach((x) => x.classList.toggle('is-active', x.dataset.workTab === kind));
-      let shown = 0;
-      cards.forEach((c) => {
-        const ok = kind === 'all' || c.dataset.kind === kind;
-        c.style.display = ok ? '' : 'none';
-        if (ok) shown++;
-      });
-      countEl.textContent = `显示 ${shown} / ${cards.length} 项`;
-    }
-
-    tabs.forEach((t) =>
-      t.addEventListener('click', () => apply(t.dataset.workTab ?? 'all')),
-    );
 
     document.querySelectorAll<HTMLButtonElement>('.copy-snippet-btn').forEach((btn) => {
       btn.addEventListener('click', async (e) => {
@@ -130,8 +97,5 @@ const manimList = all.filter((w) => w.data.kind === 'manim');
         } catch {}
       });
     });
-
-    const kindParam = new URLSearchParams(location.search).get('kind');
-    if (kindParam === 'latex' || kindParam === 'manim') apply(kindParam);
   });
 </script>
