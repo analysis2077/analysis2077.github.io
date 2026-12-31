@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
+import { PROFILE } from '../data/profile';
 
 interface Props {
   title: string;
@@ -148,8 +149,8 @@ const COVERS = [
         </div>
         <div class="m-portal-drawer-group" style="flex-direction: row; justify-content: center; flex-wrap: wrap;">
           <a href="/search/" class="portal-pill portal-pill-sub mono">全站搜索</a>
-          <a href="https://github.com/" class="portal-pill portal-pill-sub mono">GitHub</a>
-          <a href="https://www.bilibili.com/" class="portal-pill portal-pill-sub mono">bilibili</a>
+          <a href={PROFILE.github} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">GitHub</a>
+          <a href={PROFILE.bilibili} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">bilibili</a>
         </div>
       </nav>
     )}
@@ -163,7 +164,7 @@ const COVERS = [
       {
         chrome && (
           <footer class="site-footer" data-pagefind-ignore>
-            <span>打工战士之家（暂定名） · <span class="mono">analysis2077.github.io</span></span>
+            <span>打工战士之家 · <span class="mono">analysis2077.github.io</span></span>
             <span>
               蔚蓝档案（ブルーアーカイブ）©Nexon Games / Yostar · 个人非商用资料归档 ·
               <a href="/character/" style="color: var(--ink-muted); margin-left: 4px;" title="隐藏彩蛋：黑见芹香角色档案">✦ 看板娘档案</a>

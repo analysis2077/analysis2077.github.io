@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { PROFILE } from '../data/profile';
 
 const schoolNotes = await getCollection('schoolNotes');
 const personalNotes = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
@@ -83,8 +84,8 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
               <a href="/search/" class="portal-pill portal-pill-sub mono">全站搜索</a>
               <a href="/works/?kind=latex" class="portal-pill portal-pill-sub mono">LaTeX 模板</a>
               <a href="/works/?kind=manim" class="portal-pill portal-pill-sub mono">Manim 代码</a>
-              <a href="https://github.com/" class="portal-pill portal-pill-sub mono">GitHub</a>
-              <a href="https://www.bilibili.com/" class="portal-pill portal-pill-sub mono">bilibili</a>
+              <a href={PROFILE.github} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">GitHub</a>
+              <a href={PROFILE.bilibili} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">bilibili</a>
             </div>
           </nav>
         </div>
@@ -252,7 +253,7 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
     </div>
 
     <footer class="site-footer" data-pagefind-ignore>
-      <span>打工战士之家（暂定名） · <span class="mono">analysis2077.github.io</span></span>
+      <span>打工战士之家 · <span class="mono">analysis2077.github.io</span></span>
       <span>
         蔚蓝档案（ブルーアーカイブ）©Nexon Games / Yostar · 个人非商用资料归档 ·
         <a href="/character/" style="color: var(--ink-muted); margin-left: 4px;" title="隐藏彩蛋：黑见芹香角色档案">✦ 看板娘档案</a>
@@ -279,8 +280,8 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
     </div>
     <div class="m-portal-drawer-group" style="flex-direction: row; justify-content: center; flex-wrap: wrap;">
       <a href="/search/" class="portal-pill portal-pill-sub mono">全站搜索</a>
-      <a href="https://github.com/" class="portal-pill portal-pill-sub mono">GitHub</a>
-      <a href="https://www.bilibili.com/" class="portal-pill portal-pill-sub mono">bilibili</a>
+      <a href={PROFILE.github} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">GitHub</a>
+      <a href={PROFILE.bilibili} class="portal-pill portal-pill-sub mono" target="_blank" rel="noopener">bilibili</a>
     </div>
   </nav>
 </Base>

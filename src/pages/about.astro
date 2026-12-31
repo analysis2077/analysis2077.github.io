@@ -1,9 +1,7 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-
-const subjects = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
-const totalPersonalPages = subjects.reduce((s, n) => s + n.data.totalPages, 0);
+import { PROFILE } from '../data/profile';
+import { ARCHIVE_SUMMARY } from '../data/archive';
 ---
 
 <Base title="个人介绍 · 打工战士之家" active="about">
@@ -15,71 +13,82 @@ const totalPersonalPages = subjects.reduce((s, n) => s + n.data.totalPages, 0);
       </div>
       <h1>个人介绍</h1>
       <p>
-        数学方向学习者与笔记整理者。这里记录我的课堂笔记、跨年编撰的个人数学长卷、讨论班报告、随笔与开源排版/可视化工具。
+        分析与偏微分方程方向的数学研究生，现就读于慕尼黑工业大学（TUM）。这里是我的学习经历、研究方向与联系方式。
       </p>
     </header>
 
+    <section class="about-dossier" aria-label="个人档案">
+      <div class="about-portrait">
+        <div class="about-portrait-frame">
+          <img src={PROFILE.avatar} alt="陈亮羽的头像" width="1080" height="1078" />
+        </div>
+        <div class="about-portrait-plate">
+          <span class="mono">PERSONAL FILE · NO.001</span>
+          <strong>{PROFILE.name}</strong>
+          <span class="mono">{PROFILE.handle}</span>
+        </div>
+      </div>
+
+      <article class="dossier-card glass-strong about-dossier-card">
+        <div>
+          <div class="dossier-name-jp mono">ANALYSIS · PARTIAL DIFFERENTIAL EQUATIONS · TUM</div>
+          <h2>{PROFILE.name}</h2>
+          <p class="dossier-epithet">{PROFILE.tagline}</p>
+        </div>
+
+        <div class="profile-table">
+          {
+            PROFILE.education.map((edu) => (
+              <div class="profile-cell">
+                <span>{edu.label} · {edu.period}</span>
+                <strong>{edu.school}</strong>
+                <span class="about-profile-en mono">{edu.degree} · {edu.en}</span>
+              </div>
+            ))
+          }
+          <div class="profile-cell">
+            <span>公开署名</span>
+            <strong>{PROFILE.name}</strong>
+          </div>
+          <div class="profile-cell">
+            <span>常用 ID</span>
+            <strong>{PROFILE.handle}</strong>
+          </div>
+        </div>
+
+        <p class="dossier-bio">{PROFILE.bio}</p>
+        <p class="about-motto">「{PROFILE.motto}」</p>
+
+        <div class="about-contact-row">
+          <a href={`mailto:${PROFILE.email}`} class="btn btn-glass btn-sm mono">{PROFILE.email}</a>
+          <a href={PROFILE.github} class="btn btn-glass btn-sm mono" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href={PROFILE.bilibili} class="btn btn-glass btn-sm mono" target="_blank" rel="noopener">bilibili ↗</a>
+        </div>
+      </article>
+    </section>
+
     <div class="about-grid">
-      <div style="display: flex; flex-direction: column; gap: 18px;">
-        <article class="manuscript-section glass">
-          <h2><span>关于我</span><span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">PROFILE</span></h2>
-          <p>
-            数学专业在读，目前主要关注<strong>分析学与微分方程</strong>——从经典的数学分析、常微分方程（ODE）与复分析出发，逐步深入基础偏微分方程（BPDE）、测度与积分及泛函分析。
-          </p>
-          <p>
-            搭建这座个人档案馆的初衷很朴素：把零散的板书、草稿、讨论班讲义和千页级 LaTeX 笔记系统沉淀下来，既方便自己随时回溯检索，也希望能给同路学习分析与 PDE 的朋友提供一点参考。
-          </p>
-          <p class="italic" style="color: var(--ink-primary);">
-            「我会尽我所能一直走下去，走到一切的尽头。」
-          </p>
-        </article>
+      <article class="manuscript-section glass">
+        <h2><span>关注领域</span><span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">INTERESTS</span></h2>
+        <div class="badge-row" style="margin-bottom: 12px;">
+          {PROFILE.interests.map((interest) => (
+            <span class="badge badge-pdf">{interest}</span>
+          ))}
+        </div>
+        <p style="font-size: 0.84rem;">
+          个人笔记当前已建立 <strong>{ARCHIVE_SUMMARY.personalNotes.coreSubjects} 门核心学科</strong>（含调和分析，合订工程约 <span class="mono">{ARCHIVE_SUMMARY.personalNotes.combinedPages.toLocaleString()}</span> 页），详见 <a href="/notes/">个人笔记目录</a>；后续将陆续扩展至 10–15 门分支。
+        </p>
+      </article>
 
-        <article class="manuscript-section glass">
-          <h2><span>学习与研究轨迹</span><span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">TIMELINE</span></h2>
-          <ul class="timeline-list">
-            <li class="timeline-item">
-              <span class="mono" style="color: var(--accent-blue);">2025 – 至今</span>
-              <div>
-                <strong>研究生阶段 · 数学方向（信息待替换）</strong>
-                <div style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 2px;">主攻现代偏微分方程、Sobolev 空间、椭圆正则性与调和分析讨论班。</div>
-              </div>
-            </li>
-            <li class="timeline-item">
-              <span class="mono" style="color: var(--accent-blue);">2021 – 2025</span>
-              <div>
-                <strong>本科阶段 · 数学与应用数学（信息待替换）</strong>
-                <div style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 2px;">完成分析、代数、几何与微分方程主干课体系，并启动千页级个人笔记写作计划。</div>
-              </div>
-            </li>
-          </ul>
-        </article>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 18px;">
-        <article class="manuscript-section glass">
-          <h2><span>关注领域</span><span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">INTERESTS</span></h2>
-          <div class="badge-row" style="margin-bottom: 12px;">
-            {subjects.map((s) => (
-              <a href={`/notes/${s.id}/`} class="badge badge-pdf">{s.data.title} · {s.data.abbr}</a>
-            ))}
-          </div>
-          <p style="font-size: 0.84rem;">
-            个人笔记当前已建立 <strong>{subjects.length} 门核心学科</strong>（规划累计 <span class="mono">{totalPersonalPages.toLocaleString()}+</span> 页），后续将陆续扩展至 10–15 门分支。
-          </p>
-        </article>
-
-        <article class="manuscript-section glass">
-          <h2><span>工具与站点说明</span><span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">COLOPHON</span></h2>
-          <p style="font-size: 0.85rem;">
-            长卷讲义使用 <strong>XeLaTeX</strong> 分卷编排，动态数学演示使用 <strong>Manim</strong> 编写；网站采用 Astro 纯静态构建 + Pagefind 全站检索 + GitHub Pages 托管（千页级 PDF 推荐挂载于 GitHub Releases 以保持仓库轻量）。
-          </p>
-          <div class="badge-row" style="margin-top: 10px;">
-            <a href="https://github.com/" class="btn btn-glass btn-sm mono" target="_blank" rel="noopener">GitHub ↗</a>
-            <a href="https://www.bilibili.com/" class="btn btn-glass btn-sm mono" target="_blank" rel="noopener">bilibili ↗</a>
-            <a href="/works/" class="btn btn-primary btn-sm">查看模板与代码库</a>
-          </div>
-        </article>
-      </div>
+      <article class="manuscript-section glass">
+        <h2><span>工具与站点说明</span><span class="mono" style="font-size: 0.74rem; color: var(--ink-muted);">COLOPHON</span></h2>
+        <p style="font-size: 0.85rem;">
+          长卷讲义使用 <strong>XeLaTeX</strong> 分卷编排，动态数学演示使用 <strong>Manim</strong> 编写；网站采用 Astro 纯静态构建 + Pagefind 全站检索 + GitHub Pages 托管（千页级 PDF 推荐挂载于 GitHub Releases 以保持仓库轻量）。
+        </p>
+        <div class="badge-row" style="margin-top: 10px;">
+          <a href="/works/" class="btn btn-primary btn-sm">查看模板与代码库</a>
+        </div>
+      </article>
     </div>
 
     <!-- 隐藏彩蛋入口：黑见芹香角色档案（不占主导航，仅收纳于个人介绍末尾与页脚） -->
@@ -96,3 +105,145 @@ const totalPersonalPages = subjects.reduce((s, n) => s + n.data.totalPages, 0);
     </a>
   </div>
 </Base>
+
+<style>
+  .about-dossier {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.78fr) minmax(0, 1.55fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+  .about-portrait {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    border: 1px solid var(--glass-border);
+    background:
+      radial-gradient(70% 60% at 50% 36%, rgba(18, 138, 250, 0.22) 0%, rgba(38, 183, 232, 0.10) 55%, transparent 78%),
+      var(--glass-bg-strong);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow-lg);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+  .about-portrait-frame {
+    width: min(100%, 300px);
+    aspect-ratio: 1 / 1;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow-lg);
+  }
+  .about-portrait-frame img {
+    width: 100%;
+    height: 100%;
+    border-radius: 9px;
+    object-fit: cover;
+    object-position: center;
+  }
+  .about-portrait-plate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .about-portrait-plate .mono:first-child {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--accent-blue);
+  }
+  .about-portrait-plate strong {
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .about-portrait-plate .mono:last-child {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+  .about-dossier-card {
+    justify-content: flex-start;
+  }
+  .about-dossier-card h2 {
+    font-size: 1.9rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    margin: 4px 0 6px;
+  }
+  .about-dossier-card .dossier-epithet {
+    line-height: 1.7;
+  }
+  .about-dossier-card .dossier-bio {
+    margin: 0;
+  }
+  .about-dossier-card .profile-cell strong {
+    line-height: 1.5;
+  }
+  .about-profile-en {
+    font-size: 0.7rem;
+    line-height: 1.5;
+  }
+  .about-motto {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: var(--ink-primary);
+    font-style: italic;
+  }
+  .about-contact-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .about-contact-row .btn {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  @media (max-width: 1080px) {
+    .about-dossier {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 768px) {
+    .about-portrait {
+      padding: 20px;
+    }
+    .about-portrait-frame {
+      width: min(100%, 260px);
+    }
+    .about-dossier-card {
+      padding: 20px 18px;
+    }
+    .about-contact-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .about-contact-row .btn {
+      width: 100%;
+    }
+  }
+  @media (max-width: 560px) {
+    .about-dossier-card .profile-table {
+      grid-template-columns: 1fr;
+    }
+    .about-dossier-card .profile-cell,
+    .about-dossier-card .profile-cell:nth-last-child(-n+2) {
+      border-bottom: 1px solid var(--hairline);
+    }
+    .about-dossier-card .profile-cell:last-child {
+      border-bottom: 0;
+    }
+  }
+</style>
