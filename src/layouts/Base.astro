@@ -7,22 +7,21 @@ import { PROFILE } from '../data/profile';
 interface Props {
   title: string;
   description?: string;
-  active?: 'home' | 'about' | 'school-notes' | 'notes' | 'seminars' | 'essays' | 'works' | 'character' | 'search' | 'none';
+  active?: 'home' | 'about' | 'notes' | 'seminars' | 'essays' | 'works' | 'character' | 'search' | 'none';
   chrome?: boolean; // 是否渲染顶部玻璃导航（首页门户自带右上角极简控件，传 false）
 }
 
 const {
   title,
-  description = '蔚蓝档案主题的个人数学档案馆：学校笔记、按学科编撰的个人笔记、讨论班、个人随笔与 LaTeX 模板代码库。',
+  description = '蔚蓝档案主题的个人数学档案馆：按学科编撰的个人笔记、讨论班、个人随笔与 LaTeX 模板代码库。',
   active = 'none',
   chrome = true,
 } = Astro.props;
 
-// 严格对齐 7 个一级栏目；角色档案保留为隐藏彩蛋，仅在个人介绍底部与页脚提供入口
+// 严格对齐 6 个一级栏目；角色档案保留为隐藏彩蛋，仅在个人介绍底部与页脚提供入口
 const links = [
   { href: '/', label: '首页', key: 'home' },
   { href: '/about/', label: '个人介绍', key: 'about' },
-  { href: '/school-notes/', label: '学校笔记', key: 'school-notes' },
   { href: '/notes/', label: '个人笔记', key: 'notes' },
   { href: '/seminars/', label: '讨论班', key: 'seminars' },
   { href: '/essays/', label: '个人随笔', key: 'essays' },
@@ -142,7 +141,7 @@ const COVERS = [
     {chrome && (
       <nav class="mobile-drawer glass-strong" id="site-drawer" hidden data-pagefind-ignore aria-label="移动端导航">
         <div class="m-portal-drawer-group">
-          <span class="mono drawer-label">MATH ARCHIVE · 7 大栏目</span>
+          <span class="mono drawer-label">MATH ARCHIVE · 6 大栏目</span>
           {links.map((l) => (
             <a href={l.href} class={`portal-pill ${active === l.key ? 'is-current' : ''}`}>{l.label}</a>
           ))}
@@ -200,17 +199,16 @@ const COVERS = [
     </aside>
 
     <script>
-      // ---- 1. 平板滑屏方向判定（按 7 栏目顺序决定左右滑动方向）----
+      // ---- 1. 平板滑屏方向判定（按 6 栏目顺序决定左右滑动方向）----
       const ROUTE_ORDER: Record<string, number> = {
         '': 0,
         about: 1,
-        'school-notes': 2,
-        notes: 3,
-        seminars: 4,
-        essays: 5,
-        works: 6,
-        search: 7,
-        character: 8,
+        notes: 2,
+        seminars: 3,
+        essays: 4,
+        works: 5,
+        search: 6,
+        character: 7,
       };
 
       function routeRank(pathname: string): number {

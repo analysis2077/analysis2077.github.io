@@ -1413,11 +1413,11 @@ html.is-motion-paused .portal-sky-canvas {
 
 
 /* =========================================================================
-   7 栏目学术架构扩展组件（学校笔记 / 个人笔记学科卡 / 讨论班 / 三板块随笔 / 作品代码库）
+   6 栏目学术架构扩展组件（个人笔记学科卡 / 讨论班 / 三板块随笔 / 作品代码库）
    严格遵守硬性约束：学术衬线 · 磨砂玻璃 · 无任何单边竖线装饰 · 深浅双态 WCAG AA
    ========================================================================= */
 
-/* 通用分区切换条（如 本科/研究生、三板块随笔、学科大类） */
+/* 通用分区切换条（如 三板块随笔、学科大类） */
 .section-tabs {
   display: flex;
   align-items: center;
@@ -1459,30 +1459,6 @@ html.is-motion-paused .portal-sky-canvas {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   opacity: 0.85;
-}
-
-/* 学校笔记：本/研阶段分栏标题 */
-.stage-block {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.stage-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--hairline-strong);
-  flex-wrap: wrap;
-}
-.stage-head h2 {
-  font-size: 1.16rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
 }
 
 /* 个人笔记：学科主题大卡片网格（适配 6 -> 15 科扩展） */
@@ -2184,7 +2160,7 @@ body > main { position: relative; z-index: 2; }
   to   { transform: translate3d(0, 0, 0); opacity: 1; }
 }
 
-/* 默认向前滑（如 首页 -> 个人介绍 -> 学校笔记 -> 个人笔记） */
+/* 默认向前滑（如 首页 -> 个人介绍 -> 个人笔记） */
 ::view-transition-old(page-stage) {
   animation: tablet-out-left 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

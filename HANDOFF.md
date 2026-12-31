@@ -26,7 +26,7 @@ npm run preview      # 本地预览 dist → http://localhost:4321
 
 - [x] 完整源码（见交付 ZIP；无 git 仓库，故无分支/提交号，ZIP 即版本）
 - [x] `package.json` + `package-lock.json` + `astro.config.mjs` + `.github/workflows/deploy.yml` + `tsconfig.json`
-- [x] `src/` 全量：7 个页面组（首页/个人介绍/school-notes/notes/seminars/essays/works）+ 列表与 `[slug].astro` 详情页、`/character/` 彩蛋页、`/search/`、`404.astro`
+- [x] `src/` 全量：6 个页面组（首页/个人介绍/notes/seminars/essays/works）+ 列表与 `[slug].astro` 详情页、`/character/` 彩蛋页、`/search/`、`404.astro`
 - [x] 共用件：`src/layouts/Base.astro`（导航/页脚/主题持久化/View Transitions）、`src/components/SiteBackdrop.astro`（全站 Live2D 场景层）、`src/styles/global.css`（全部样式 + 设计 token）
 - [x] 保留的现有功能：背景双场景轮播（Ken Burns/粒子/鼠标视差/滚轮柔焦）、深浅色（localStorage 记忆 + `prefers-reduced-motion` 降级）、移动端玻璃抽屉菜单、首页头像硬币翻转转场、卡片滑动换页（View Transitions）、Pagefind 搜索
 - [x] `public/` 全量：`admin/`（CMS）、`assets/`（立绘/场景/视频/PDF 占位/favicon）
@@ -37,7 +37,6 @@ npm run preview      # 本地预览 dist → http://localhost:4321
 
 | 栏目 | 目录 | 现有样例 | 必填字段 | 可选/说明 |
 |---|---|---|---|---|
-| 学校笔记 | `src/content/school-notes/` | `grad-501-real-functional.md` 等 5 条 | `code, title, stage(undergrad/grad), term, status(done/wip), date, pages, summary` | `pdf`（放 `public/assets/pdf/` 后填 `/assets/pdf/xxx.pdf`）、`toc[]`（title/page/desc/thm/formula，网页内嵌目录联动 `pdf#page=N`）、`exams[]`、`featured/isNew` 控制首页精选与 NEW 标 |
 | 个人笔记 | `src/content/personal-notes/` | `basic-partial-differential-equations.md` 等 6 条 | `abbr, title, enTitle, status, totalPages, date, summary` | `order` 排序、`volumes[]`（分卷：vol/title/pages/pdf/status…）、`fullPdf`（合订本，可指 GitHub Releases 直链）、`cover`、`featured` |
 | 讨论班 | `src/content/seminars/` | `sem-harmonic-analysis.md` 等 3 条 | `code, title, status(ongoing/archived), term, date, summary` | `sessions[]`（第 N 讲/日期/主题/主讲人/单场 pdf）、`bundlePdf/bundlePages`、`cover`、`prerequisites/references` |
 | 个人随笔 | `src/content/essays/` | 3 条 | `title, category(history/expository/theory), date, summary` | 正文写在 frontmatter 之后的 Markdown；**数学公式用 LaTeX**：行内 `$H_0^1(U)$`、独立 `$$ \int_U f \,dx $$`（已接入 remark-math + KaTeX，样式已在 global.css 适配玻璃卡）；图片 `![alt](/assets/...)`；`subtitle/readTime/tags/isNew/featured` |

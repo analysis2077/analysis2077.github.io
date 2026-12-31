@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
       </div>
       <h1>站内搜索</h1>
       <p>
-        覆盖学校笔记、个人笔记（6 门学科分卷与核心定理）、讨论班日程、个人随笔与作品代码库——纯静态索引，浏览器内即时查询。
+        覆盖个人笔记（6 门学科分卷与核心定理）、讨论班日程、个人随笔与作品代码库——纯静态索引，浏览器内即时查询。
       </p>
     </header>
 
@@ -24,7 +24,7 @@ import Base from '../layouts/Base.astro';
 
     <div class="manuscript-section glass" id="s-initial">
       <h2><span>输入关键词开始搜索</span></h2>
-      <p>索引在每次网站构建时由 Pagefind 自动生成；中英文学科名、课程编号（如 MATH-101 / GRAD-502）、定理名与随笔正文均支持检索。</p>
+      <p>索引在每次网站构建时由 Pagefind 自动生成；中英文学科名、定理名与随笔正文均支持检索。</p>
     </div>
 
     <div class="empty-state-center glass" id="s-none" hidden>
@@ -101,7 +101,6 @@ import Base from '../layouts/Base.astro';
       const labels: Record<string, string> = {
         '': '首页',
         about: '个人介绍',
-        'school-notes': '学校笔记',
         notes: '个人笔记',
         seminars: '讨论班',
         essays: '个人随笔',

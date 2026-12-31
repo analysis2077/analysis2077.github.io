@@ -1,52 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// 1. 学校笔记（按培养阶段：本科阶段 / 研究生阶段）
-const schoolNotes = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/school-notes' }),
-  schema: z.object({
-    code: z.string(), // 课程编号，如 MATH-101 / GRAD-501
-    title: z.string(),
-    enTitle: z.string().default(''),
-    stage: z.enum(['undergrad', 'grad']), // 本科阶段 | 研究生阶段
-    term: z.string(), // 学期，如 2024 秋 / 2026 春
-    instructor: z.string().default(''),
-    textbook: z.string().default(''),
-    tags: z.array(z.string()).default([]),
-    status: z.enum(['done', 'wip']),
-    date: z.string(),
-    pages: z.number(),
-    size: z.string().default('—'),
-    pdf: z.string().default('/assets/pdf/placeholder.pdf'),
-    summary: z.string(),
-    lead: z.string().default(''),
-    isNew: z.boolean().default(false),
-    featured: z.boolean().default(false),
-    toc: z
-      .array(
-        z.object({
-          title: z.string(),
-          page: z.number(),
-          desc: z.string().default(''),
-          thm: z.string().default(''),
-          formula: z.string().default(''),
-        }),
-      )
-      .default([]),
-    exams: z
-      .array(
-        z.object({
-          term: z.string(),
-          scope: z.string(),
-          page: z.number(),
-          note: z.string().default(''),
-        }),
-      )
-      .default([]),
-  }),
-});
-
-// 2. 个人笔记（按学科卡片组织，支持单科 1000+ 页分卷 PDF + 完整合订本 + 外部 Releases 直链）
+// 1. 个人笔记（按学科卡片组织，支持单科 1000+ 页分卷 PDF + 完整合订本 + 外部 Releases 直链）
 const personalNotes = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/personal-notes' }),
   schema: z.object({
@@ -87,7 +42,7 @@ const personalNotes = defineCollection({
   }),
 });
 
-// 3. 讨论班（列表卡片 -> 完整讨论班专题页 + 日程报告表）
+// 2. 讨论班（列表卡片 -> 完整讨论班专题页 + 日程报告表）
 const seminars = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/seminars' }),
   schema: z.object({
@@ -123,7 +78,7 @@ const seminars = defineCollection({
   }),
 });
 
-// 4. 个人随笔（三大板块：① 数学史与人物 ② 概念科普 ③ 理论专题）
+// 3. 个人随笔（三大板块：① 数学史与人物 ② 概念科普 ③ 理论专题）
 const essays = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/essays' }),
   schema: z.object({
@@ -139,7 +94,7 @@ const essays = defineCollection({
   }),
 });
 
-// 5. 作品与代码库（LaTeX 模板）
+// 4. 作品与代码库（LaTeX 模板）
 const works = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/works' }),
   schema: z.object({
@@ -160,7 +115,7 @@ const works = defineCollection({
   }),
 });
 
-// 6. 更新日志
+// 5. 更新日志
 const changelog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/changelog' }),
   schema: z.object({
@@ -171,7 +126,6 @@ const changelog = defineCollection({
 });
 
 export const collections = {
-  schoolNotes,
   personalNotes,
   seminars,
   essays,

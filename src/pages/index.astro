@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { PROFILE } from '../data/profile';
 
-const schoolNotes = await getCollection('schoolNotes');
 const personalNotes = (await getCollection('personalNotes')).sort((a, b) => a.data.order - b.data.order);
 const seminars = (await getCollection('seminars')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
 const essays = (await getCollection('essays')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
@@ -11,8 +10,6 @@ const works = await getCollection('works');
 const logs = (await getCollection('changelog')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
 
 const totalPersonalPages = personalNotes.reduce((sum, s) => sum + s.data.totalPages, 0);
-const undergradCount = schoolNotes.filter((n) => n.data.stage === 'undergrad').length;
-const gradCount = schoolNotes.filter((n) => n.data.stage === 'grad').length;
 const ongoingSeminars = seminars.filter((s) => s.data.status === 'ongoing').length;
 
 const leadSubject = personalNotes.find((s) => s.data.featured) ?? personalNotes[0];
@@ -66,14 +63,13 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
           <hr class="portal-divider" />
           <p class="portal-quote">
             「欢迎回来，老师。今天的证明与讲义都整理好啦——推导卡壳的话，我也陪你一起算哦。」
-            <small>个人数学学习档案馆 · 学校笔记、千页学科长卷、讨论班、三板块随笔与 LaTeX 模板代码库</small>
+            <small>个人数学学习档案馆 · 千页学科长卷、讨论班、三板块随笔与 LaTeX 模板代码库</small>
           </p>
 
           <nav class="portal-pill-groups" aria-label="主门户分组导航">
             <div class="portal-pill-row">
               <a href="/" class="portal-pill is-current">首页</a>
               <a href="/about/" class="portal-pill">个人介绍</a>
-              <a href="/school-notes/" class="portal-pill">学校笔记</a>
               <a href="/notes/" class="portal-pill">个人笔记</a>
               <a href="/seminars/" class="portal-pill">讨论班</a>
               <a href="/essays/" class="portal-pill">个人随笔</a>
@@ -96,7 +92,7 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
       </div>
     </div>
 
-    <!-- 折叠线以下：6 大内容栏目 + 精选卷宗 + 更新日志 -->
+    <!-- 折叠线以下：5 大内容栏目 + 精选卷宗 + 更新日志 -->
     <div class="p1-below" id="home-below-fold">
       <div>
         <div class="sec-head">
@@ -104,19 +100,9 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
           <a href="/notes/" class="sec-more">浏览 6 门学科个人笔记 →</a>
         </div>
         <div class="p1-dirs">
-          <a href="/school-notes/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 0ms">
+          <a href="/notes/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 0ms">
             <div class="dir-top">
-              <span class="dir-num">Section I · 学校笔记</span>
-              <span class="dir-count mono">本科 {undergradCount} · 研 {gradCount}</span>
-            </div>
-            <h3>本科与研究生课堂笔记</h3>
-            <p>按培养阶段分栏整理课堂随记、习题课精讲与期末试题页码索引，支持阶段切换与 PDF 直达。</p>
-            <div class="dir-foot"><span class="mono">/school-notes/</span><span>进入课堂目录 →</span></div>
-          </a>
-
-          <a href="/notes/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 60ms">
-            <div class="dir-top">
-              <span class="dir-num">Section II · 个人笔记</span>
+              <span class="dir-num">Section I · 个人笔记</span>
               <span class="dir-count mono">{personalNotes.length} 科 · {totalPersonalPages.toLocaleString()} 页</span>
             </div>
             <h3>按学科编撰的千页长卷</h3>
@@ -124,9 +110,9 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
             <div class="dir-foot"><span class="mono">/notes/</span><span>查看学科卡片 →</span></div>
           </a>
 
-          <a href="/seminars/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 120ms">
+          <a href="/seminars/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 60ms">
             <div class="dir-top">
-              <span class="dir-num">Section III · 讨论班</span>
+              <span class="dir-num">Section II · 讨论班</span>
               <span class="dir-count mono">{ongoingSeminars} 进行中 · 共 {seminars.length} 期</span>
             </div>
             <h3>Reading Seminars 专题页</h3>
@@ -134,9 +120,9 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
             <div class="dir-foot"><span class="mono">/seminars/</span><span>进入讨论班 →</span></div>
           </a>
 
-          <a href="/essays/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 160ms">
+          <a href="/essays/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 120ms">
             <div class="dir-top">
-              <span class="dir-num">Section IV · 个人随笔</span>
+              <span class="dir-num">Section III · 个人随笔</span>
               <span class="dir-count mono">3 大板块 · {essays.length} 篇</span>
             </div>
             <h3>数学史 · 科普 · 理论专题</h3>
@@ -144,9 +130,9 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
             <div class="dir-foot"><span class="mono">/essays/</span><span>阅读随笔 →</span></div>
           </a>
 
-          <a href="/works/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 220ms">
+          <a href="/works/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 180ms">
             <div class="dir-top">
-              <span class="dir-num">Section V · 作品与代码库</span>
+              <span class="dir-num">Section IV · 作品与代码库</span>
               <span class="dir-count mono">LaTeX 模板 ({works.length})</span>
             </div>
             <h3>LaTeX 模板与学术排版</h3>
@@ -154,9 +140,9 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
             <div class="dir-foot"><span class="mono">/works/</span><span>查阅代码库 →</span></div>
           </a>
 
-          <a href="/about/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 280ms">
+          <a href="/about/" class="dir-card glass glass-hover reveal" style="--reveal-delay: 240ms">
             <div class="dir-top">
-              <span class="dir-num">Section VI · 个人介绍</span>
+              <span class="dir-num">Section V · 个人介绍</span>
               <span class="dir-count mono">PROFILE · 含彩蛋</span>
             </div>
             <h3>站主档案与建站说明</h3>
@@ -271,7 +257,6 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
     <div class="m-portal-drawer-group">
       <a href="/" class="portal-pill is-current">首页</a>
       <a href="/about/" class="portal-pill">个人介绍</a>
-      <a href="/school-notes/" class="portal-pill">学校笔记</a>
       <a href="/notes/" class="portal-pill">个人笔记</a>
       <a href="/seminars/" class="portal-pill">讨论班</a>
       <a href="/essays/" class="portal-pill">个人随笔</a>

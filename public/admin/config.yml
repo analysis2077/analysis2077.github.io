@@ -6,27 +6,6 @@ backend:
 media_folder: public/assets
 public_folder: /assets
 collections:
-  - name: schoolNotes
-    label: 学校笔记（本科/研究生）
-    folder: src/content/school-notes
-    create: true
-    slug: '{{code}}'
-    fields:
-      - { name: code, label: 课程编号, widget: string }
-      - { name: title, label: 课程标题, widget: string }
-      - { name: enTitle, label: 英文名, widget: string, required: false }
-      - { name: stage, label: 培养阶段, widget: select, options: [{ label: 本科阶段, value: undergrad }, { label: 研究生阶段, value: grad }] }
-      - { name: term, label: 学期, widget: string }
-      - { name: textbook, label: 参考教材, widget: string, required: false }
-      - { name: tags, label: 标签, widget: list, default: [] }
-      - { name: status, label: 状态, widget: select, options: [done, wip] }
-      - { name: date, label: 修订日期, widget: string }
-      - { name: pages, label: 页数, widget: number }
-      - { name: size, label: 文件大小, widget: string, default: '—', required: false }
-      - { name: pdf, label: PDF 路径或 Releases 直链, widget: string, default: /assets/pdf/placeholder.pdf }
-      - { name: summary, label: 列表摘要, widget: text }
-      - { name: lead, label: 详情导语, widget: text, required: false }
-
   - name: personalNotes
     label: 个人笔记（学科长卷）
     folder: src/content/personal-notes
