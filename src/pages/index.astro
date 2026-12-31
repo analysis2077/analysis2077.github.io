@@ -165,7 +165,7 @@ const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
                 <a href={`/notes/${leadSubject.id}/`} class="feat-lead glass glass-hover reveal" style="--reveal-delay: 0ms">
                   <div class="badge-row">
                     <span class="doc-code mono">{leadSubject.data.abbr} · 个人笔记长卷</span>
-                    <span class={`badge badge-${leadSubject.data.status}`}><i class="badge-dot" />{leadSubject.data.status === 'done' ? '主体完稿' : '持续增补'}</span>
+                    <span class={`badge badge-${leadSubject.data.status}`}><i class="badge-dot" />{leadSubject.data.status === 'done' ? '已完成' : '持续增补'}</span>
                     <span class="badge badge-pdf">{leadSubject.data.volumes.length} 卷 · {leadSubject.data.totalPages.toLocaleString()} 页</span>
                   </div>
                   <h3>{leadSubject.data.title} · <span class="italic" style="font-weight: 400; font-size: 0.92rem; color: var(--ink-muted);">{leadSubject.data.enTitle}</span></h3>

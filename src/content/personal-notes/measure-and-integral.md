@@ -4,7 +4,7 @@ abbr: MI
 title: 测度与积分
 enTitle: Measure and Integral
 branch: 分析与方程
-status: wip
+status: done
 totalPages: 304
 date: "2026-12-28"
 tags: [测度构造, 收敛定理, 符号测度, Lᵖ 空间, Radon 测度]
@@ -14,7 +14,7 @@ cover: /assets/notes/cover-mi.jpg
 coverPosition: "center 8%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Measure-and-Integral.pdf
 fullSize: "3.8 MB"
-version: v1.3.0
+version: v1
 featured: false
 volumes:
   - vol: 全一册

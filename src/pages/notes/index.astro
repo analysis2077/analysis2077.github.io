@@ -140,7 +140,7 @@ const totalVolumes = subjects.reduce((sum, s) => sum + s.data.volumes.length, 0)
             <div class="subject-body">
               <div class="badge-row">
                 <span class={`badge badge-${s.data.status}`}>
-                  <i class="badge-dot" />{s.data.status === 'done' ? '主体完稿' : '持续增补'}
+                  <i class="badge-dot" />{s.data.status === 'done' ? '已完成' : '持续增补'}
                 </span>
                 <span class="badge mono">{s.data.version}</span>
               </div>

@@ -4,7 +4,7 @@ abbr: FA
 title: 泛函分析
 enTitle: Functional Analysis
 branch: 分析与方程
-status: wip
+status: done
 totalPages: 762
 date: "2026-12-28"
 tags: [Hahn–Banach, 弱拓扑, Hilbert 空间, 紧算子, Hille–Yosida]
@@ -14,7 +14,7 @@ cover: /assets/notes/cover-fa.jpg
 coverPosition: "center 18%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Functional-Analysis.pdf
 fullSize: "11.1 MB"
-version: v1.3.0
+version: v1
 featured: false
 volumes:
   - vol: 全一册

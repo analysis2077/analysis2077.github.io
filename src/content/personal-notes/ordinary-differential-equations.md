@@ -4,7 +4,7 @@ abbr: ODE
 title: 常微分方程
 enTitle: Ordinary Differential Equations
 branch: 分析与方程
-status: wip
+status: done
 totalPages: 370
 date: "2026-12-28"
 tags: [初值问题, 线性系统, Floquet 理论, 边值问题, Lyapunov 稳定性]
@@ -14,7 +14,7 @@ cover: /assets/notes/cover-ode.jpg
 coverPosition: "center 10%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Ordinary-Differential-Equations.pdf
 fullSize: "14.1 MB"
-version: v1.3.0
+version: v1
 featured: false
 volumes:
   - vol: 全一册

@@ -4,7 +4,7 @@ abbr: MA
 title: 数学分析
 enTitle: Mathematical Analysis
 branch: 分析与方程
-status: wip
+status: done
 totalPages: 1173
 date: "2026-12-28"
 tags: [实数完备性, 多元微积分, 微分形式, 一致收敛, 含参积分]
@@ -14,7 +14,7 @@ cover: /assets/notes/cover-ma.jpg
 coverPosition: "center 60%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Mathematical-Analysis.pdf
 fullSize: "8.8 MB"
-version: v1.3.0
+version: v1
 featured: true
 volumes:
   - vol: 全一册

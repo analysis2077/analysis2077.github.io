@@ -84,7 +84,7 @@ const allSubjects = (await getCollection('personalNotes')).sort((a, b) => a.data
           <div class="badge-row" style="margin-top: 8px;">
             <span class="badge badge-pdf">{subject.data.abbr} · {subject.data.totalPages.toLocaleString()} 页</span>
             <span class={`badge badge-${subject.data.status}`}>
-              <i class="badge-dot" />{subject.data.status === 'done' ? '主体完稿' : '持续增补'}
+              <i class="badge-dot" />{subject.data.status === 'done' ? '已完成' : '持续增补'}
             </span>
             <span class="badge mono">{subject.data.version}</span>
             <span style="font-size: 0.76rem; color: var(--ink-muted);">{subject.data.tags.join(' · ')}</span>

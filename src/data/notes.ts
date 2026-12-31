@@ -10,7 +10,7 @@ export const COMBINED_NOTES = {
   volumes: 7,
   chapters: 72,
   sections: 416,
-  version: 'v1.3.0',
+  version: 'v1',
   date: '2026-12-28',
   banner: '/assets/notes/unfinished-way-banner.jpg',
   pdf: `${NOTES_RELEASE}/The-Unfinished-Way.pdf`,

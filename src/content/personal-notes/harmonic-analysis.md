@@ -4,7 +4,7 @@ abbr: HA
 title: 调和分析
 enTitle: Harmonic Analysis
 branch: 分析与方程
-status: wip
+status: done
 totalPages: 453
 date: "2026-12-28"
 tags: [Fourier 级数, 极大函数, Hilbert 变换, 奇异积分, Littlewood–Paley, T1 定理]
@@ -14,7 +14,7 @@ cover: /assets/notes/cover-ha.jpg
 coverPosition: "center 28%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Harmonic-Analysis.pdf
 fullSize: "17.0 MB"
-version: v1.3.0
+version: v1
 featured: false
 volumes:
   - vol: 全一册

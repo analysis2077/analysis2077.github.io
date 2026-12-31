@@ -4,7 +4,7 @@ abbr: ACA
 title: 高级复分析
 enTitle: Advanced Complex Analysis
 branch: 分析与方程
-status: wip
+status: done
 totalPages: 726
 date: "2026-12-28"
 tags: [Cauchy 积分, 解析延拓, Riemann 映射, 有理逼近, Bergman 核, 特殊函数]
@@ -14,7 +14,7 @@ cover: /assets/notes/cover-aca.jpg
 coverPosition: "center 20%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Advanced-Complex-Analysis.pdf
 fullSize: "18.7 MB"
-version: v1.3.0
+version: v1
 featured: false
 volumes:
   - vol: 全一册

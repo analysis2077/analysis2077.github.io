@@ -4,7 +4,7 @@ abbr: BPDE
 title: 基础偏微分方程
 enTitle: Basic Partial Differential Equations
 branch: 分析与方程
-status: wip
+status: done
 totalPages: 292
 date: "2026-12-28"
 tags: [特征线法, 守恒律, 极值原理, 能量方法, Sobolev 空间]
@@ -14,7 +14,7 @@ cover: /assets/notes/cover-bpde.jpg
 coverPosition: "center 22%"
 fullPdf: https://github.com/analysis2077/analysis-and-differential-equations-notes/releases/download/v1.3.0/Basic-Partial-Differential-Equations.pdf
 fullSize: "4.8 MB"
-version: v1.3.0
+version: v1
 featured: false
 volumes:
   - vol: 全一册
